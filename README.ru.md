@@ -3,7 +3,7 @@
 <h1 align="center">Lingvale</h1>
 
 <p align="center">Деревня, в которой живут питомцы из всех наших приложений.<br>
-<a href="https://bigdevwhale.github.io/stillcraft/apps/lingvale/">Сайт</a> · <a href="https://github.com/bigdevwhale/lingvale/releases/latest/download/Lingvale.apk">Скачать APK</a> · <a href="README.md">English</a></p>
+<a href="https://bigdevwhale.github.io/stillcraft/apps/lingvale/">Сайт</a> · <a href="https://play.google.com/store/apps/details?id=app.lingvale">Google Play</a> · <a href="https://github.com/bigdevwhale/lingvale/releases/latest/download/Lingvale.apk">Скачать APK</a> · <a href="README.md">English</a></p>
 
 У каждого нашего приложения свой питомец и свой дом. Тупики из Puffling живут в чайном домике на скале, команда Pumpling качается в подвальном зале, хомяк из Pennyling считает жёлуди в норке. Lingvale собирает их в одну долину. Вы сами решаете, какие дома построить, а жильцы и их дела переезжают вместе с домом. Ничего не нужно вводить заново.
 

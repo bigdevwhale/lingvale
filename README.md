@@ -3,7 +3,7 @@
 <h1 align="center">Lingvale</h1>
 
 <p align="center">A village where the pets of all our apps live together.<br>
-<a href="https://bigdevwhale.github.io/stillcraft/apps/lingvale/">Website</a> · <a href="https://github.com/bigdevwhale/lingvale/releases/latest/download/Lingvale.apk">Download APK</a> · <a href="README.ru.md">Русский</a></p>
+<a href="https://bigdevwhale.github.io/stillcraft/apps/lingvale/">Website</a> · <a href="https://play.google.com/store/apps/details?id=app.lingvale">Google Play</a> · <a href="https://github.com/bigdevwhale/lingvale/releases/latest/download/Lingvale.apk">Download APK</a> · <a href="README.ru.md">Русский</a></p>
 
 Each of our apps has its own pet and its own home. Puffling's puffins live in a tea house on a cliff, Pumpling's team trains in a basement gym, Pennyling's hamster counts acorns in a burrow. Lingvale brings them into one valley. You choose which houses to build, and the residents and their days move in with the house. There is nothing to type in again.
 
