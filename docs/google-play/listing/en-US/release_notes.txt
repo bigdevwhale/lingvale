@@ -1,0 +1,1 @@
+First release on Google Play. Move the houses around: hold one, swap them, and tap Done when you like it. Everything bought in the shop now always stands in the village.
