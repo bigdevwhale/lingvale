@@ -71,12 +71,13 @@ fun Root() {
     var tab by rememberSaveable { mutableIntStateOf(Start.tab) }
     var house by remember { mutableStateOf<House?>(Start.open?.let { id -> houses.firstOrNull { it.home.id == id } }) }
     var settings by remember { mutableStateOf(false) }
+    var arrange by remember { mutableStateOf(false) }
     var shop by remember { mutableStateOf(Start.open == "shop") }
     var welcome by remember { mutableStateOf(!c.prefs.welcomed) }
     Column(Modifier.fillMaxSize().background(C.bg)) {
         Box(Modifier.weight(1f)) {
             when (tab) {
-                0 -> VillageScreen(houses, { house = it }, { settings = true }, { shop = true }, onBuild = if (canBuild) ({ building = true }) else null)
+                0 -> VillageScreen(houses, { house = it }, { settings = true }, { shop = true }, onBuild = if (canBuild) ({ building = true }) else null, arrange = arrange, onArrangeStarted = { arrange = false })
                 1 -> BestiaryScreen(houses)
                 else -> DaysScreen(houses)
             }
@@ -94,7 +95,7 @@ fun Root() {
     if (building) app.lingvale.ui.village.BuildSheet(all, built, { h -> c.prefs.build(h.home.id); building = false }) { building = false }
     // The first time, with nothing built yet, the building sheet opens by itself after the welcome.
     LaunchedEffect(welcome, canBuild) { if (!welcome && built.isEmpty() && canBuild && !c.prefs.askedToBuild) { c.prefs.askedToBuild = true; building = true } }
-    if (settings) SettingsSheet { settings = false }
+    if (settings) SettingsSheet({ settings = false }, onArrange = if (houses.size >= 2) ({ settings = false; tab = 0; arrange = true }) else null)
     if (shop) app.lingvale.ui.village.ShopSheet(houses) { shop = false }
     if (welcome) Welcome { c.prefs.welcomed = true; welcome = false }
 }
@@ -119,7 +120,7 @@ private fun androidx.compose.foundation.layout.RowScope.Tab(icon: String, label:
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SettingsSheet(onClose: () -> Unit) {
+private fun SettingsSheet(onClose: () -> Unit, onArrange: (() -> Unit)? = null) {
     val c = LocalContext.current.container
     val theme by c.prefs.theme.collectAsState()
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = app.lingvale.ui.theme.Ink.paper, contentWindowInsets = { androidx.compose.foundation.layout.WindowInsets(0) }) {
@@ -144,6 +145,11 @@ private fun SettingsSheet(onClose: () -> Unit) {
             var naming by remember { mutableStateOf(false) }
             if (naming) NameDialog { naming = false }
             Pill(app.lingvale.villageName(vName) + "  ✎", false, { naming = true })
+            if (onArrange != null) {
+                app.lingvale.ui.components.PaperSection(tr("Дома", "Houses")) {}
+                Pill(tr("Переставить дома", "Move the houses"), false, onArrange)
+                Text(tr("Или удерживайте палец на любом доме в деревне.", "Or hold your finger on any house in the village."), style = app.lingvale.ui.theme.Ink.small, modifier = Modifier.padding(top = 4.dp))
+            }
             MovingSection()
             app.lingvale.ui.components.PaperSection(tr("О деревне", "About")) {}
             Text(tr("Lingvale берёт питомцев и дни у самих приложений и никуда их не отправляет: всё остаётся на телефоне. В приложениях она ничего не меняет, кроме одного случая: когда вы сами загружаете файл переезда.",

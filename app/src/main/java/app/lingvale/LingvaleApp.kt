@@ -31,10 +31,18 @@ class Prefs(ctx: Context) {
     val name: StateFlow<String> = _name
     fun setName(n: String) { val t = n.trim().take(NAME_MAX); sp.edit().putString("name", t).apply(); _name.value = t }
     private val _built = MutableStateFlow(sp.getString("built", "").orEmpty().split(',').filter { it.isNotBlank() })
-    /** The houses the player chose to build, in the order they went up; only these stand in the village. */
+    /** The houses the player chose to build, in their places on the map (first in the first clearing); only these stand in the village. */
     val built: StateFlow<List<String>> = _built
     fun build(id: String) { if (id !in _built.value) setBuilt(_built.value + id) }
     fun demolish(id: String) = setBuilt(_built.value - id)
+    /**
+     * The houses of [order] move to the places in that order (#10). A house not in it (its app is away for now) keeps its
+     * own place in the list, so it comes back where it stood.
+     */
+    fun arrange(order: List<String>) {
+        val moving = order.filter { it in _built.value }.iterator()
+        setBuilt(_built.value.map { if (it in order && moving.hasNext()) moving.next() else it })
+    }
     private fun setBuilt(l: List<String>) { sp.edit().putString("built", l.joinToString(",")).apply(); _built.value = l }
 
     var askedToBuild: Boolean

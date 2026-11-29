@@ -79,12 +79,18 @@ class RenderVillage {
     /** Every house of the family built: the map's eight and the rest in the lower valley, scrolled down to. */
     @Test fun renderFull() = render(Family.all.map { it.id }, "full-")
 
-    private fun render(order: List<String>, prefix: String) {
+    /** The whole shop bought, on a small village, the map's eight and the lower valley: every decoration stands somewhere (#9, #11). */
+    @Test fun renderShop() = render(order.take(3), "shop3-", shop = true)
+    @Test fun renderShop8() = render(order, "shop8-", shop = true)
+    @Test fun renderShopFull() = render(Family.all.map { it.id }, "shopfull-", shop = true)
+
+    private fun render(order: List<String>, prefix: String, shop: Boolean = false) {
         Lang.ru = true
         val c = ApplicationProvider.getApplicationContext<LingvaleApp>().container
         c.prefs.welcomed = true
         c.prefs.askedToBuild = true
         order.forEach { c.prefs.build(it) }
+        if (shop) c.prefs.update { it.copy(owned = it.owned + app.lingvale.domain.Game.decor.map { d -> d.id }) }
         c.art.source = { pkg, name -> File(res(pkg.removePrefix("app.").substringBefore('.')), "$name.webp").takeIf { it.exists() }?.readBytes() }
         val r = Random(7)
         c.village.set(Family.all.map { h ->
@@ -94,6 +100,7 @@ class RenderVillage {
         val shots: List<Pair<String, @androidx.compose.runtime.Composable () -> Unit>> = listOf(
             "village" to { Start.tab = 0; Root() },
             "quests" to { Column(Modifier.padding(18.dp)) { app.lingvale.ui.village.Quests(live, openAll = true) } },
+            "arrange" to { app.lingvale.ui.village.VillageScreen(order.mapNotNull { id -> live.firstOrNull { it.home.id == id } }, {}, {}, {}, arrange = true) },
         )
         var idx by mutableIntStateOf(0)
         rule.mainClock.autoAdvance = false

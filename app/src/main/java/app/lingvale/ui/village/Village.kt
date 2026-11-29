@@ -88,10 +88,30 @@ fun ArtIcon(name: String, size: Dp, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun VillageScreen(houses: List<House>, onHouse: (House) -> Unit, onSettings: () -> Unit, onShop: () -> Unit, onBuild: (() -> Unit)? = null) {
+fun VillageScreen(houses: List<House>, onHouse: (House) -> Unit, onSettings: () -> Unit, onShop: () -> Unit, onBuild: (() -> Unit)? = null,
+                  arrange: Boolean = false, onArrangeStarted: () -> Unit = {}, startPicked: String? = null) {
     val c = LocalContext.current.container
     val pr by c.prefs.progress.collectAsState()
     val live = houses.filter { it.live }
+    // Moving the houses around (#10): a try-out order of the houses, kept only when «Done» is tapped; one house picked up to swap.
+    var draft by remember { mutableStateOf<List<String>?>(null) }
+    var picked by remember { mutableStateOf<String?>(null) }
+    androidx.compose.runtime.LaunchedEffect(arrange) { if (arrange) { draft = houses.map { it.home.id }; picked = startPicked; onArrangeStarted() } }
+    androidx.activity.compose.BackHandler(draft != null) { draft = null; picked = null }
+    val shown = draft?.let { d -> d.mapNotNull { id -> houses.firstOrNull { it.home.id == id } } + houses.filter { it.home.id !in d } } ?: houses
+    fun tapWhileArranging(h: House) {
+        val d = draft ?: return
+        val p = picked
+        when (p) {
+            null -> picked = h.home.id
+            h.home.id -> picked = null
+            else -> {
+                val a = d.indexOf(p); val b = d.indexOf(h.home.id)
+                if (a >= 0 && b >= 0) draft = d.toMutableList().apply { this[a] = h.home.id; this[b] = p }
+                picked = null
+            }
+        }
+    }
     val total = Game.gathered(live, pr.start) + pr.bonus
     val balance = total - pr.spent
     val level = Game.level(total); val next = Game.next(total)
@@ -138,7 +158,27 @@ fun VillageScreen(houses: List<House>, onHouse: (House) -> Unit, onSettings: () 
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             val w = minOf(maxWidth, maxHeight * MAP_RATIO)
             // The map fits the screen; a bigger village goes on into the lower valley, scrolled to.
-            Box(Modifier.width(w).verticalScroll(rememberScrollState())) { VillageMap(houses, c.art, pr.owned, fair, chats, onHouse, onBuild = onBuild, style = style) }
+            Column(Modifier.width(w).verticalScroll(rememberScrollState())) {
+                if (draft != null) VillageMap(shown, c.art, pr.owned, fair, emptyList(), ::tapWhileArranging, onBuild = onBuild?.let { {} }, style = style, picked = picked)
+                else VillageMap(houses, c.art, pr.owned, fair, chats, onHouse, onBuild = onBuild, style = style,
+                    // hold a house to start moving the houses around, with that one picked up
+                    onHouseLong = if (houses.size >= 2) ({ h -> draft = houses.map { it.home.id }; picked = h.home.id }) else null)
+                // room to scroll the last houses out from under the bar
+                if (draft != null) Spacer(Modifier.height(170.dp))
+            }
+            // Moving the houses: the bar lies over the bottom of the map, so the map keeps its size and place.
+            if (draft != null) Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().paper().padding(horizontal = 14.dp, vertical = 10.dp)) {
+                Text(if (picked == null) tr("Нажмите на дом, который хотите передвинуть", "Tap the house you want to move")
+                    else tr("Теперь на дом, с которым он поменяется местами", "Now tap the house to swap it with"), style = Ink.h3)
+                Text(tr("Это примерка: пока не нажали «Готово», можно переставлять сколько угодно.", "Just trying: until you tap «Done», move them as often as you like."), style = Ink.small)
+                Gap(8.dp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(tr("Отмена", "Cancel"), style = Ink.h3, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Ink.wash(0x14)).clickable { draft = null; picked = null }.padding(vertical = 10.dp))
+                    Text(tr("Готово", "Done"), style = Ink.h3.copy(color = Color(0xFFFFF1D6)), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Color(0xFF6B4423)).clickable { draft?.let(c.prefs::arrange); draft = null; picked = null }.padding(vertical = 10.dp))
+                }
+            }
         }
         if (live.isEmpty()) {
             Text(if (onBuild != null) tr("Долина пока пустая. Нажмите на участок «+ Построить» и выберите первый дом.", "The valley is empty. Tap the «+ Build» plot and pick the first house.")
