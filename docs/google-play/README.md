@@ -87,7 +87,7 @@ python tools/play.py --from-build   # восемь выбранных → docs/r
 | Поле | Значение |
 |---|---|
 | App category | Application → **Lifestyle** |
-| Tags (до 5) | из списка Play: Lifestyle, Virtual pet, Habit tracker, Productivity, Self-improvement (берите ближайшие) |
+| Tags (до 5) | **Lifestyle**, **Self-help**, **Productivity**, **Entertainment**. Activity tracker не берём: он из Health & fitness, и по нему придут за шагомером |
 | Email address | *ваш публичный email* — обязательно, его увидят все |
 | Website | `https://bigdevwhale.github.io/stillcraft/apps/lingvale/` |
 | Phone | пусто |
