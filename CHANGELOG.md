@@ -6,6 +6,20 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.8.0] - 2026-11-29
+
+### Added
+- **Move the houses around** (#10): hold a house on the map, or open Settings → Move the houses, then tap two houses to swap them. It's a try-out until you tap Done, so swap as often as you like; Cancel or Back leaves the village as it was. The order moves with the moving file, and a house whose app is away for now comes back where it stood.
+
+### Fixed
+- **Everything bought in the shop stands in the village** (#9, #11): in a busy valley a decoration could find no free place and silently stayed out, like the balloon or the fountain. Now the big pieces choose their places first, any patch of grass will do, what doesn't fit the map goes to the lower valley of a big village, and nothing is ever left out. Some decorations may stand in new places.
+- After dark the residents gather wherever the campfire actually stands.
+
+<!-- tg
+Дома в деревне теперь можно переставлять: удерживайте палец на доме или откройте настройки и меняйте дома местами. Пока не нажали «Готово», это примерка.
+Купленные украшения больше не пропадают: воздушный шар, фонтан и остальные всегда находят место в долине. Некоторые украшения могут переехать на новые места.
+-->
+
 ## [1.7.0] - 2026-11-27
 
 ### Added
