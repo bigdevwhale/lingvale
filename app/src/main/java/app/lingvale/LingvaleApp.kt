@@ -45,6 +45,14 @@ class Prefs(ctx: Context) {
     }
     private fun setBuilt(l: List<String>) { sp.edit().putString("built", l.joinToString(",")).apply(); _built.value = l }
 
+    private val _placed = MutableStateFlow(parsePlaced(sp.getString("placed", "").orEmpty()))
+    /**
+     * Decorations the player put somewhere themselves (#14): id to (x, foot line) in widths and heights of the map; a foot
+     * line from 1 on is in the lower valley, 1 being its top. The others find their own places.
+     */
+    val placed: StateFlow<Map<String, Pair<Float, Float>>> = _placed
+    fun setPlaced(m: Map<String, Pair<Float, Float>>) { sp.edit().putString("placed", placedString(m)).apply(); _placed.value = m }
+
     var askedToBuild: Boolean
         get() = sp.getBoolean("askedToBuild", false)
         set(v) = sp.edit().putBoolean("askedToBuild", v).apply()
@@ -84,7 +92,7 @@ class Prefs(ctx: Context) {
 
     /** The village's own things for a moving file: what is built, how it looks, what was bought and claimed. */
     fun export(): JSONObject = JSONObject()
-        .put("theme", _theme.value).put("name", _name.value).put("built", JSONArray(_built.value))
+        .put("theme", _theme.value).put("name", _name.value).put("built", JSONArray(_built.value)).put("placed", placedString(_placed.value))
         .put("bg", _style.value.bg).put("path", _style.value.path).put("weather", _style.value.weather)
         .put("skins", JSONObject(_style.value.skins.filterValues { it > 0 }))
         .put("start", _progress.value.start).put("spent", _progress.value.spent).put("bonus", _progress.value.bonus).put("letter", _progress.value.letter)
@@ -98,8 +106,15 @@ class Prefs(ctx: Context) {
         val p = Progress(o.getLong("start"), o.optInt("spent"), o.optInt("bonus"), strings("owned").toSet(), strings("claimed").toSet(), o.optLong("letter"), strings("got").toSet())
         sp.edit().putLong("start", p.start).putBoolean("welcomed", true).putBoolean("askedToBuild", true).apply()
         setTheme(o.optString("theme")); setName(o.optString("name")); setBuilt(strings("built")); setStyle { style }; update { p }
+        setPlaced(parsePlaced(o.optString("placed")))
     }
 }
+
+private fun placedString(m: Map<String, Pair<Float, Float>>) = m.entries.joinToString(",") { (id, at) -> "$id:${at.first}:${at.second}" }
+private fun parsePlaced(s: String): Map<String, Pair<Float, Float>> = s.split(',').mapNotNull { e ->
+    val p = e.split(':'); val x = p.getOrNull(1)?.toFloatOrNull(); val y = p.getOrNull(2)?.toFloatOrNull()
+    if (p.size == 3 && x != null && y != null) p[0] to (x to y) else null
+}.toMap()
 
 /**
  * [start]: the first day the village counts (a week before it was founded, as a welcome). [bonus]: fireflies from quests and achievements.

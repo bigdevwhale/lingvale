@@ -48,6 +48,38 @@ class DecorPlacesTest {
         assertTrue(crowded.joinToString("\n"), crowded.isEmpty())
     }
 
+    private val december = java.time.LocalDate.of(2026, 12, 15)
+    private val july = java.time.LocalDate.of(2026, 7, 15)
+
+    /** Seasonal things stand only in their season (#13), and then every one of them finds a place too. */
+    @Test fun seasonalOnlyInSeason() {
+        val all = Game.allDecor.map { it.id }.toSet()
+        val (up, low) = decorLayout(all, spots(8), 1f, 2, date = december)
+        val out = up.keys + low.keys
+        assertTrue("xmastree" in out && "snowman" in out && "sled" in out)
+        assertTrue(out.none { it in setOf("cherry", "birdhouse", "hammock", "scarecrow", "pumpkins") })
+        assertEquals(ids.toSet() + setOf("xmastree", "snowman", "sled"), out)
+        val summer = decorLayout(all, spots(5), houseScale(5), null, date = july).first.keys
+        assertTrue("hammock" in summer && "xmastree" !in summer)
+    }
+
+    /** What the player put somewhere stays exactly there (#14); the rest keep out of its way. */
+    @Test fun placedStaysPut() {
+        val at = .5f to .55f
+        val (up, _) = decorLayout(ids.toSet(), spots(4), houseScale(4), null, mapOf("balloon" to at))
+        assertEquals(at, up["balloon"])
+        assertTrue(up.filterKeys { it != "balloon" }.values.none { abs(it.first - at.first) < .04f && abs(it.second - at.second) < .03f })
+        // put in the lower valley: there while it is open, back on the map when it isn't
+        val below = mapOf("bench" to (.5f to 1.2f))
+        val (u2, l2) = decorLayout(ids.toSet(), spots(8), 1f, 2, below)
+        assertEquals(.2f, l2["bench"]!!.second, 1e-4f); assertTrue("bench" !in u2)
+        assertTrue("bench" in decorLayout(ids.toSet(), spots(4), houseScale(4), null, below).first)
+        // a house built over it since: it finds a place of its own
+        val (hx, hy) = spots(4)[0]
+        val moved = decorLayout(setOf("bench"), spots(4), houseScale(4), null, mapOf("bench" to (hx to hy))).first["bench"]
+        assertTrue(moved != null && moved != (hx to hy))
+    }
+
     /** The big things are never pushed off the map for small ones: the balloon of #9 stays on the main map. */
     @Test fun bigThingsStayOnTheMap() {
         for (m in 1..6) {

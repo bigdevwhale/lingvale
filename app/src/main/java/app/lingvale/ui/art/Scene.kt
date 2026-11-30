@@ -121,8 +121,14 @@ val DECOR_SPOTS = mapOf(
     "well" to (.36f to .60f), "postbox" to (.41f to .80f), "signpost" to (.70f to .99f), "appletree" to (.07f to .56f),
     "campfire" to (.62f to .75f), "beehives" to (.93f to .58f), "haycart" to (.08f to .32f), "fountain" to (.40f to .29f),
     "gazebo" to (.92f to .15f), "tent" to (.12f to .995f), "windmill" to (.85f to .10f), "balloon" to (.15f to .08f),
+    // the seasonal ones (#13); the New Year tree stands on the square in the middle of the village
+    "xmastree" to (.50f to .40f), "snowman" to (.38f to .70f), "sled" to (.66f to .45f), "cherry" to (.08f to .80f),
+    "birdhouse" to (.90f to .40f), "hammock" to (.88f to .72f), "scarecrow" to (.10f to .44f), "pumpkins" to (.64f to .88f),
 )
-private val DECOR_W = mapOf("windmill" to .17f, "balloon" to .15f, "gazebo" to .15f, "tent" to .14f, "appletree" to .14f, "fountain" to .11f, "haycart" to .12f, "lamp" to .05f, "postbox" to .06f, "signpost" to .08f, "well" to .09f, "bench" to .09f, "board" to .09f, "flowers" to .1f, "campfire" to .08f, "beehives" to .09f)
+private val DECOR_W = mapOf("windmill" to .17f, "balloon" to .15f, "gazebo" to .15f, "tent" to .14f, "appletree" to .14f, "fountain" to .11f, "haycart" to .12f, "lamp" to .05f, "postbox" to .06f, "signpost" to .08f, "well" to .09f, "bench" to .09f, "board" to .09f, "flowers" to .1f, "campfire" to .08f, "beehives" to .09f,
+    "xmastree" to .14f, "snowman" to .08f, "sled" to .1f, "cherry" to .14f, "birdhouse" to .06f, "hammock" to .12f, "scarecrow" to .09f, "pumpkins" to .1f)
+/** How wide decoration [id] stands, in widths of the map. */
+fun decorW(id: String) = DECOR_W[id] ?: .1f
 
 /**
  * The grass of the valley picture, 40 cells across by 60 down, a row to a string (hex, the leftmost cell the highest
@@ -167,11 +173,30 @@ private val GRID = (2..38).flatMap { c -> (6..59).map { r -> c / 40f to (r + 1) 
  * free place on the grass; the biggest choose first, so a balloon isn't crowded out by benches. What doesn't fit the map
  * goes to the lower valley, and nothing bought is ever left out (#9, #11): at worst it stands close to another one.
  */
-fun decorLayout(owned: Set<String>, spots: List<Pair<Float, Float>>, scale: Float, lower: Int?): Pair<Map<String, Pair<Float, Float>>, Map<String, Pair<Float, Float>>> {
-    val ids = Game.decor.map { it.id }.filter { it in owned }
-    val up = decorPlaces(ids, spots, scale, mirrored = false, height = 1f, force = lower == null)
+fun decorLayout(owned: Set<String>, spots: List<Pair<Float, Float>>, scale: Float, lower: Int?, placed: Map<String, Pair<Float, Float>> = emptyMap(),
+                date: java.time.LocalDate = Game.date()): Pair<Map<String, Pair<Float, Float>>, Map<String, Pair<Float, Float>>> {
+    val ids = Game.standing(owned, date)
+    val mine = placed.filterKeys { it in ids }
+    // Put by the player in the lower valley: there if it is open and reaches that far, else it finds a place of its own.
+    val lowH = lower?.let { lowerHeight((it + 1) / 2) }
+    val below = if (lowH == null) emptyMap() else mine.filterValues { it.second >= 1f }.mapValues { (_, at) -> at.first to at.second - 1f }.filterValues { it.second <= lowH }
+    val up = decorPlaces(ids - below.keys, spots, scale, mirrored = false, height = 1f, force = lower == null, fixed = mine.filterValues { it.second < 1f })
     if (lower == null) return up to emptyMap()
-    return up to decorPlaces(ids - up.keys, LOWER.take(lower), 1f, mirrored = true, height = lowerHeight((lower + 1) / 2), force = true)
+    return up to decorPlaces(ids - up.keys, LOWER.take(lower), 1f, mirrored = true, height = lowH!!, force = true, fixed = below)
+}
+
+/**
+ * Whether a decoration [w] wide put by hand with its foot at ([x], [y]) doesn't stand on one of the houses at [spots]: in front
+ * of a house or beside it is fine, only not on the house itself.
+ */
+fun notOnHouse(spots: List<Pair<Float, Float>>, scale: Float, x: Float, y: Float, w: Float): Boolean =
+    spots.none { (hx, hy) -> abs(x - hx) < HOUSE_W * scale * .4f + w * .3f && y in (hy - .13f * scale)..(hy + .02f) }
+
+/** Whether a decoration [w] wide with its foot at ([x], [y]) keeps clear of the houses at [spots] (scaled by [scale]). */
+fun offHouses(spots: List<Pair<Float, Float>>, scale: Float, x: Float, y: Float, w: Float): Boolean {
+    val hw = HOUSE_W * scale / 2
+    val top = y - tall(w)
+    return spots.none { (hx, hy) -> abs(x - hx) < hw + w / 2 && top < hy + .07f && y > hy - .17f * scale }
 }
 
 /** A decoration stands roughly as tall as it is wide. */
@@ -182,18 +207,17 @@ private fun tall(w: Float) = w * .9f
  * lower valley ([mirrored]) the map is upside down. With [force], one that finds no free place takes the place clear of
  * the houses where it crowds the others least.
  */
-private fun decorPlaces(ids: List<String>, spots: List<Pair<Float, Float>>, scale: Float, mirrored: Boolean, height: Float, force: Boolean): Map<String, Pair<Float, Float>> {
+private fun decorPlaces(ids: List<String>, spots: List<Pair<Float, Float>>, scale: Float, mirrored: Boolean, height: Float, force: Boolean,
+                        fixed: Map<String, Pair<Float, Float>> = emptyMap()): Map<String, Pair<Float, Float>> {
     val taken = mutableListOf<Triple<Float, Float, Float>>()
     val out = LinkedHashMap<String, Pair<Float, Float>>()
-    val hw = HOUSE_W * scale / 2
-    fun offHouses(x: Float, y: Float, w: Float): Boolean {
-        val top = y - tall(w)
-        return spots.none { (hx, hy) -> abs(x - hx) < hw + w / 2 && top < hy + .07f && y > hy - .17f * scale }
-    }
+    fun offHouses(x: Float, y: Float, w: Float) = offHouses(spots, scale, x, y, w)
+    // What the player put somewhere stays there, unless a house has been built over it since.
+    for ((id, at) in fixed) if (id in ids && notOnHouse(spots, scale, at.first, at.second, decorW(id))) { taken += Triple(at.first, at.second, decorW(id)); out[id] = at }
     // how much a thing at (x, y) crowds the nearest other one: under 1 they overlap
     fun room(x: Float, y: Float, w: Float) = taken.minOfOrNull { (tx, ty, tw) -> maxOf(abs(x - tx) / ((w + tw) / 2), abs(y - ty) / .06f) } ?: 9f
     // the biggest first; among the same size, shop order (the sort is stable)
-    for (id in ids.sortedByDescending { DECOR_W[it] ?: .1f }) {
+    for (id in ids.filter { it !in out }.sortedByDescending { DECOR_W[it] ?: .1f }) {
         val w = DECOR_W[id] ?: .1f
         val own = DECOR_SPOTS[id] ?: continue
         // on the lower valley the spot is upside down too, and a thing's top line there becomes its foot
@@ -242,12 +266,12 @@ fun rememberTime(): State<Float> = produceState(4f) {
     while (true) withFrameMillis { value = 4f + (it - start) / 1000f }
 }
 
-private fun DrawScope.img(b: ImageBitmap, cx: Float, foot: Float, w: Float, filter: ColorFilter? = null, flip: Boolean = false) {
+private fun DrawScope.img(b: ImageBitmap, cx: Float, foot: Float, w: Float, filter: ColorFilter? = null, flip: Boolean = false, alpha: Float = 1f) {
     val h = w * b.height / b.width
     val dst = IntOffset((cx - w / 2).roundToInt(), (foot - h).roundToInt())
     val sz = IntSize(w.roundToInt(), h.roundToInt())
-    if (flip) withTransform({ scale(-1f, 1f, Offset(cx, foot)) }) { drawImage(b, IntOffset.Zero, IntSize(b.width, b.height), dst, sz, colorFilter = filter, filterQuality = FilterQuality.Low) }
-    else drawImage(b, IntOffset.Zero, IntSize(b.width, b.height), dst, sz, colorFilter = filter, filterQuality = FilterQuality.Low)
+    if (flip) withTransform({ scale(-1f, 1f, Offset(cx, foot)) }) { drawImage(b, IntOffset.Zero, IntSize(b.width, b.height), dst, sz, alpha = alpha, colorFilter = filter, filterQuality = FilterQuality.Low) }
+    else drawImage(b, IntOffset.Zero, IntSize(b.width, b.height), dst, sz, alpha = alpha, colorFilter = filter, filterQuality = FilterQuality.Low)
 }
 
 
@@ -268,25 +292,36 @@ private const val UPPER = 8
  */
 @Composable
 fun VillageMap(houses: List<House>, art: ArtStore, owned: Set<String>, fair: Boolean, chats: List<Chat>, onHouse: (House) -> Unit, modifier: Modifier = Modifier, onBuild: (() -> Unit)? = null, style: Styling = Styling(),
-               onHouseLong: ((House) -> Unit)? = null, picked: String? = null) {
+               onHouseLong: ((House) -> Unit)? = null, picked: String? = null, placed: Map<String, Pair<Float, Float>> = emptyMap(),
+               onDecor: ((String) -> Unit)? = null, onDecorLong: ((String) -> Unit)? = null, onSpot: ((Float, Float) -> Unit)? = null, onBlocked: (() -> Unit)? = null) {
+    val taps = Taps(onDecor, onDecorLong, onSpot, onBlocked)
     var n by remember(chats) { mutableIntStateOf(0) }
     LaunchedEffect(chats) { if (!BuildConfig.SHOTS) while (true) { delay(5200); n++ } }
     val chat = if (chats.isEmpty()) null else chats[n % chats.size]
     val count = houses.size + if (onBuild != null) 1 else 0
     if (count <= LAYOUTS.size) {
-        val decor = remember(owned, count) { decorLayout(owned, spots(count), houseScale(count), null).first }
-        Valley(houses, if (onBuild != null) houses.size else -1, spots(count), houseScale(count), 1f, false, art, decor, fair, chat, onHouse, onBuild, style, modifier, onHouseLong, picked)
+        val decor = remember(owned, count, placed) { decorLayout(owned, spots(count), houseScale(count), null, placed).first }
+        Valley(houses, if (onBuild != null) houses.size else -1, spots(count), houseScale(count), 1f, false, art, decor, fair, chat, onHouse, onBuild, style, modifier, onHouseLong, picked, taps, 0f)
         return
     }
     val rest = houses.drop(UPPER).take(LOWER.size)
     val free = if (onBuild != null && rest.size < LOWER.size) rest.size else -1
     val m = rest.size + if (free >= 0) 1 else 0
-    val (up, low) = remember(owned, m) { decorLayout(owned, LAYOUTS[UPPER - 1], 1f, m) }
+    val (up, low) = remember(owned, m, placed) { decorLayout(owned, LAYOUTS[UPPER - 1], 1f, m, placed) }
     Column(modifier) {
-        Valley(houses.take(UPPER), -1, LAYOUTS[UPPER - 1], 1f, 1f, false, art, up, fair, chat, onHouse, null, style, onHouseLong = onHouseLong, picked = picked)
-        Valley(rest, free, LOWER.take(m), 1f, lowerHeight((m + 1) / 2), true, art, low, false, chat, onHouse, onBuild, style, onHouseLong = onHouseLong, picked = picked)
+        Valley(houses.take(UPPER), -1, LAYOUTS[UPPER - 1], 1f, 1f, false, art, up, fair, chat, onHouse, null, style, onHouseLong = onHouseLong, picked = picked, taps = taps, yBase = 0f)
+        Valley(rest, free, LOWER.take(m), 1f, lowerHeight((m + 1) / 2), true, art, low, false, chat, onHouse, onBuild, style, onHouseLong = onHouseLong, picked = picked, taps = taps, yBase = 1f)
     }
 }
+
+/**
+ * What else a tap on the map can do while the village is being arranged: pick a decoration up ([onDecor]; held, [onDecorLong]),
+ * or put the one picked up where the finger is ([onSpot]: x and the foot line, in widths and heights of the map, the lower valley from 1 on).
+ */
+class Taps(val onDecor: ((String) -> Unit)?, val onDecorLong: ((String) -> Unit)?, val onSpot: ((Float, Float) -> Unit)?, val onBlocked: (() -> Unit)? = null)
+
+/** How [VillageMap]'s picked names a decoration, so it can't be taken for a house. */
+const val DECOR_PICK = "d:"
 
 /**
  * One stretch of the valley, [height] heights of the map tall; [mirrored] for the lower valley. All the positions
@@ -295,8 +330,10 @@ fun VillageMap(houses: List<House>, art: ArtStore, owned: Set<String>, fair: Boo
 @Composable
 private fun Valley(placed: List<House>, free: Int, spots: List<Pair<Float, Float>>, sc: Float, height: Float, mirrored: Boolean, art: ArtStore,
                    decor: Map<String, Pair<Float, Float>>, fair: Boolean, chat: Chat?, onHouse: (House) -> Unit, onBuild: (() -> Unit)?, style: Styling, modifier: Modifier = Modifier,
-                   onHouseLong: ((House) -> Unit)? = null, picked: String? = null) {
+                   onHouseLong: ((House) -> Unit)? = null, picked: String? = null, taps: Taps = Taps(null, null, null), yBase: Float = 0f) {
     val ctx = LocalContext.current
+    val ghost = remember { ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(.25f) }) }
+    val pickedDecor = picked?.takeIf { it.startsWith(DECOR_PICK) }?.removePrefix(DECOR_PICK)
     // The time of day follows the phone's clock, checked every half minute.
     val clock by produceState(hourFrac()) { if (!BuildConfig.SHOTS) while (true) { delay(30_000); value = hourFrac() } }
     val hour = clock.toInt()
@@ -309,15 +346,32 @@ private fun Valley(placed: List<House>, free: Int, spots: List<Pair<Float, Float
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val plaqueStyle = T.tiny.copy(color = Color(0xFF3A2E22))
     BoxWithConstraints(modifier.fillMaxWidth().aspectRatio(MAP_RATIO / height)) {
-        Canvas(Modifier.fillMaxSize().clipToBounds().pointerInput(placed, spots, onHouse, onHouseLong, onBuild) {
+        Canvas(Modifier.fillMaxSize().clipToBounds().pointerInput(placed, spots, onHouse, onHouseLong, onBuild, decor, taps, pickedDecor) {
             fun houseAt(o: Offset): House? {
                 val fx = o.x / size.width; val fy = o.y / (size.width / MAP_RATIO)
                 return placed.indices.firstOrNull { i -> val (x, y) = spots[i]; abs(fx - x) < houseW / 2 && fy in (y - .16f * sc)..(y + .03f) }?.let { placed[it] }
             }
-            detectTapGestures(onLongPress = onHouseLong?.let { long -> { o -> houseAt(o)?.let(long) } }) { o ->
+            // how tall decoration [id] stands, in heights of the map
+            fun tallness(id: String) = decorW(id).let { w -> Art.get(ctx, "decor_$id")?.let { w * MAP_RATIO * it.height / it.width } ?: tall(w) }
+            // the decoration under the finger, the one in front first
+            fun decorAt(o: Offset): String? {
+                val fx = o.x / size.width; val fy = o.y / (size.width / MAP_RATIO)
+                return decor.entries.sortedByDescending { it.value.second }.firstOrNull { (id, at) ->
+                    abs(fx - at.first) < decorW(id) / 2 && fy in (at.second - tallness(id))..(at.second + .01f)
+                }?.key
+            }
+            detectTapGestures(onLongPress = { o -> houseAt(o)?.let { onHouseLong?.invoke(it); return@detectTapGestures }; decorAt(o)?.let { taps.onDecorLong?.invoke(it) } }) { o ->
                 val fx = o.x / size.width; val fy = o.y / (size.width / MAP_RATIO)
                 if (free >= 0) { val (x, y) = spots[free]; if (abs(fx - x) < houseW / 2 && fy in (y - .12f * sc)..(y + .03f)) { onBuild?.invoke(); return@detectTapGestures } }
-                houseAt(o)?.let(onHouse)
+                houseAt(o)?.let { onHouse(it); return@detectTapGestures }
+                val onDecor = taps.onDecor ?: return@detectTapGestures
+                decorAt(o)?.takeIf { it != pickedDecor }?.let { onDecor(it); return@detectTapGestures }
+                // the decoration picked up goes where the finger is: its middle there, its feet a little lower, inside the map and off the houses
+                val id = pickedDecor ?: return@detectTapGestures
+                val w = decorW(id); val th = tallness(id)
+                val x = fx.coerceIn(w / 2 + .01f, 1f - w / 2 - .01f)
+                val foot = (fy + th / 2).coerceIn(th + .01f, height - .005f)
+                if (notOnHouse(spots, sc, x, foot, w)) taps.onSpot?.invoke(x, yBase + foot) else taps.onBlocked?.invoke()
             }
         }) {
             val w0 = size.width; val h0 = w0 / MAP_RATIO
@@ -337,14 +391,11 @@ private fun Valley(placed: List<House>, free: Int, spots: List<Pair<Float, Float
             placed.forEachIndexed { i, h ->
                 val (x, y) = spots[i]
                 val lit = h.lit()
-                val name = when {
-                    h.live -> houseArt(h.home.look, style.skins[h.home.id] ?: 0, if (night && lit) 1 else 0)
-                    h.status == Status.MISSING -> "plot_0"
-                    else -> "plot_1"
-                }
+                // a house whose app isn't here (#12) stands pale, waiting for it
+                val name = houseArt(h.home.look, style.skins[h.home.id] ?: 0, if (night && lit) 1 else 0)
                 val b = Art.get(ctx, name) ?: Art.get(ctx, houseArt(h.home.look, 0, 0)) ?: return@forEachIndexed
                 // tall, narrow buildings (a tower, a spire) stand as high as the others, not wider
-                val w = ((if (!h.live) houseW * .8f else houseW * minOf(1f, 1.05f * b.width / b.height)) * w0)
+                val w = (houseW * minOf(1f, 1.05f * b.width / b.height) * w0)
                     // a tall house near the top edge (a weathervane, a spire) shrinks to stay inside the map
                     .coerceAtMost((y - .015f) * h0 * b.width / b.height)
                     // and a wide roof stays clear of the residents of the house above; a slim spire may pass them
@@ -358,7 +409,8 @@ private fun Valley(placed: List<House>, free: Int, spots: List<Pair<Float, Float
                         drawOval(Color(0x55FFD54A), Offset(x * w0 - rw / 2, y * h0 - rh / 2), Size(rw, rh))
                         drawOval(Color(0xFFFFD54A), Offset(x * w0 - rw / 2, y * h0 - rh / 2), Size(rw, rh), style = androidx.compose.ui.graphics.drawscope.Stroke(h0 * .004f))
                     }
-                    img(b, x * w0, y * h0 - up, w, if (night && lit) null else dimFilter)
+                    if (!h.live) img(b, x * w0, y * h0 - up, w, ghost, alpha = .5f)
+                    else img(b, x * w0, y * h0 - up, w, if (night && lit) null else dimFilter)
                     if (night && lit) drawCircle(Brush.radialGradient(listOf(Color(0x44FFC870), Color.Transparent), Offset(x * w0, (y - .05f) * h0), w * .6f), w * .6f, Offset(x * w0, (y - .05f) * h0))
                 }
             }
@@ -366,8 +418,18 @@ private fun Valley(placed: List<House>, free: Int, spots: List<Pair<Float, Float
                 val (x, y) = at
                 val b = Art.get(ctx, "decor_$id") ?: continue
                 val w = (DECOR_W[id] ?: .1f) * w0
+                val up = if (id == pickedDecor) abs(sin(t * 4f)) * h0 * .01f else 0f
                 things += Thing(y) {
-                    img(b, x * w0, y * h0, w, dimFilter)
+                    if (id == pickedDecor) {
+                        val rw = w * 1.1f; val rh = h0 * .025f
+                        drawOval(Color(0x55FFD54A), Offset(x * w0 - rw / 2, y * h0 - rh / 2), Size(rw, rh))
+                        drawOval(Color(0xFFFFD54A), Offset(x * w0 - rw / 2, y * h0 - rh / 2), Size(rw, rh), style = androidx.compose.ui.graphics.drawscope.Stroke(h0 * .004f))
+                    }
+                    img(b, x * w0, y * h0 - up, w, dimFilter)
+                    if (night && id == "xmastree") {
+                        val r = w * .9f * (.85f + .15f * sin(t * 3f))
+                        drawCircle(Brush.radialGradient(listOf(Color(0x66FFD27A), Color.Transparent), Offset(x * w0, (y - .06f) * h0), r), r, Offset(x * w0, (y - .06f) * h0))
+                    }
                     if (night && (id == "lamp" || id == "campfire")) {
                         val r = w * 1.3f * (.85f + .15f * sin(t * 9f + x * 10))
                         drawCircle(Brush.radialGradient(listOf(Color(0x77FFC060), Color.Transparent), Offset(x * w0, (y - .03f) * h0), r), r, Offset(x * w0, (y - .03f) * h0))
@@ -420,15 +482,14 @@ private fun Valley(placed: List<House>, free: Int, spots: List<Pair<Float, Float
             }
             // Name plaques on the roofs, above everything: residents walk below the houses, so nobody hides behind a name.
             placed.forEachIndexed { i, h ->
-                if (h.status == Status.MISSING) return@forEachIndexed
                 val (x, y) = spots[i]
                 val roof = roofs[i] ?: return@forEachIndexed
                 val label = measurer.measure(h.home.house, plaqueStyle, maxLines = 1)
                 val pw = label.size.width + 12.dp.toPx(); val phh = label.size.height + 2.dp.toPx()
                 val top = maxOf(roof, (y - .15f * sc) * h0) + phh * .35f
                 val left = (x * w0 - pw / 2).coerceIn(2f, w0 - pw - 2f)
-                drawRoundRect(Color(0xE6FFF6E2), Offset(left, top), Size(pw, phh), androidx.compose.ui.geometry.CornerRadius(8.dp.toPx()))
-                drawText(label, topLeft = Offset(left + 6.dp.toPx(), top + 1.dp.toPx()))
+                drawRoundRect(Color(0xE6FFF6E2), Offset(left, top), Size(pw, phh), androidx.compose.ui.geometry.CornerRadius(8.dp.toPx()), alpha = if (h.live) 1f else .7f)
+                drawText(label, topLeft = Offset(left + 6.dp.toPx(), top + 1.dp.toPx()), alpha = if (h.live) 1f else .7f)
             }
 
             // A fair: strings of flags across the valley.

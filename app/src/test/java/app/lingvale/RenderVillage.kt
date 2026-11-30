@@ -84,7 +84,20 @@ class RenderVillage {
     @Test fun renderShop8() = render(order, "shop8-", shop = true)
     @Test fun renderShopFull() = render(Family.all.map { it.id }, "shopfull-", shop = true)
 
-    private fun render(order: List<String>, prefix: String, shop: Boolean = false) {
+    /**
+     * December (#13): the New Year tree and the winter things out, the tree moved by hand (#14); two houses put up ahead of
+     * their apps stand pale (#12). Then the same map being arranged, with the snowman picked up.
+     */
+    @Test fun renderSeason() {
+        app.lingvale.domain.Game.date = { LocalDate.of(2026, 12, 20) }
+        val c = ApplicationProvider.getApplicationContext<LingvaleApp>().container
+        c.prefs.update { it.copy(owned = it.owned + listOf("bench", "lamp", "well", "flowers", "xmastree", "snowman", "sled", "hammock")) }
+        c.prefs.setPlaced(mapOf("xmastree" to (.52f to .50f)))
+        c.prefs.setStyle { it.copy(bg = "winter", weather = "snow") }
+        render(order.take(4) + listOf("wildling", "keyling"), "season-", live = order.take(4), pick = app.lingvale.ui.art.DECOR_PICK + "snowman")
+    }
+
+    private fun render(order: List<String>, prefix: String, shop: Boolean = false, live: List<String> = order, pick: String? = null) {
         Lang.ru = true
         val c = ApplicationProvider.getApplicationContext<LingvaleApp>().container
         c.prefs.welcomed = true
@@ -94,13 +107,14 @@ class RenderVillage {
         c.art.source = { pkg, name -> File(res(pkg.removePrefix("app.").substringBefore('.')), "$name.webp").takeIf { it.exists() }?.readBytes() }
         val r = Random(7)
         c.village.set(Family.all.map { h ->
-            if (h.id in order) House(h, Status.LIVE, "app.${h.id}", snap(h.id, r)) else House(h, Status.MISSING, null, null)
+            if (h.id in order && h.id in live) House(h, Status.LIVE, "app.${h.id}", snap(h.id, r)) else House(h, Status.MISSING, null, null)
         })
-        val live = c.village.houses.value.filter { it.live }
+        val liveHouses = c.village.houses.value.filter { it.live }
+        val map = order.mapNotNull { id -> c.village.houses.value.firstOrNull { it.home.id == id } }
         val shots: List<Pair<String, @androidx.compose.runtime.Composable () -> Unit>> = listOf(
             "village" to { Start.tab = 0; Root() },
-            "quests" to { Column(Modifier.padding(18.dp)) { app.lingvale.ui.village.Quests(live, openAll = true) } },
-            "arrange" to { app.lingvale.ui.village.VillageScreen(order.mapNotNull { id -> live.firstOrNull { it.home.id == id } }, {}, {}, {}, arrange = true) },
+            "quests" to { Column(Modifier.padding(18.dp)) { app.lingvale.ui.village.Quests(liveHouses, openAll = true) } },
+            "arrange" to { app.lingvale.ui.village.VillageScreen(map, {}, {}, {}, arrange = true, startPicked = pick) },
         )
         var idx by mutableIntStateOf(0)
         rule.mainClock.autoAdvance = false

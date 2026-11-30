@@ -12,10 +12,21 @@ data class Level(val n: Int, val ru: String, val en: String, val from: Int) {
 }
 
 /** A decoration for the village. [unlocks] names a feature it brings: "board" news, "postbox" weekly letters, "campfire" evenings together. */
-data class Decor(val id: String, val ru: String, val en: String, val aboutRu: String, val aboutEn: String, val cost: Int, val level: Int, val unlocks: String = "") {
+data class Decor(val id: String, val ru: String, val en: String, val aboutRu: String, val aboutEn: String, val cost: Int, val level: Int, val unlocks: String = "",
+                 val season: String = "") {
     val name get() = tr(ru, en)
     val about get() = tr(aboutRu, aboutEn)
+    /** When a seasonal one is out, for the shop: «зимой», «в декабре и январе». */
+    val whenOut get() = when (season) {
+        NEW_YEAR -> tr("в декабре и январе", "in December and January")
+        "winter" -> tr("зимой", "in winter"); "spring" -> tr("весной", "in spring")
+        "summer" -> tr("летом", "in summer"); "autumn" -> tr("осенью", "in autumn")
+        else -> ""
+    }
 }
+
+/** The New Year season: December and January. */
+const val NEW_YEAR = "newyear"
 
 /** A weekly village task, made of what the apps did. */
 data class Quest(val id: String, val ru: String, val en: String, val goal: Int, val reward: Int, val have: Int) {
@@ -69,6 +80,36 @@ object Game {
         Decor("windmill", "Мельница", "Windmill", "Машет крыльями над долиной", "Waves its sails over the valley", 240, 4),
         Decor("balloon", "Воздушный шар", "Hot air balloon", "Вершина деревенской жизни", "The height of village life", 320, 4),
     )
+
+    /**
+     * Seasonal decorations (#13): sold only in their [Decor.season] and, once bought, out in the village every year when it
+     * comes round. They don't count towards «the whole shop».
+     */
+    val seasonal = listOf(
+        Decor("xmastree", "Новогодняя ёлка", "New Year tree", "Огоньки, шары и подарки", "Lights, baubles and presents", 100, 0, season = NEW_YEAR),
+        Decor("snowman", "Снеговик", "Snowman", "С морковкой и шарфом", "With a carrot and a scarf", 50, 0, season = "winter"),
+        Decor("sled", "Сани с подарками", "Sled of presents", "Кому-то повезёт", "Someone's in luck", 70, 1, season = "winter"),
+        Decor("cherry", "Цветущая вишня", "Cherry in blossom", "Розовое облако", "A pink cloud", 90, 1, season = "spring"),
+        Decor("birdhouse", "Скворечник", "Birdhouse", "Птицы вернулись", "The birds are back", 40, 0, season = "spring"),
+        Decor("hammock", "Гамак", "Hammock", "Полежать в тени", "A lie-down in the shade", 60, 0, season = "summer"),
+        Decor("scarecrow", "Пугало", "Scarecrow", "Сторожит тыквы", "Guards the pumpkins", 60, 0, season = "autumn"),
+        Decor("pumpkins", "Урожай тыкв", "Pumpkin harvest", "Осень удалась", "A good autumn", 50, 0, season = "autumn"),
+    )
+    /** Everything that can stand in the village. */
+    val allDecor get() = decor + seasonal
+
+    /** Today's date for the seasons; the screen renders set their own. */
+    @Volatile var date: () -> java.time.LocalDate = { java.time.LocalDate.now() }
+
+    /** Whether decoration [d] is out now: always, or in its season. */
+    fun inSeason(d: Decor, date: java.time.LocalDate = this.date()) = when (d.season) {
+        "" -> true
+        NEW_YEAR -> date.monthValue == 12 || date.monthValue == 1
+        else -> Style.seasonOf(date) == d.season
+    }
+
+    /** The decorations of [owned] standing in the village today. */
+    fun standing(owned: Set<String>, date: java.time.LocalDate = this.date()) = allDecor.filter { it.id in owned && inSeason(it, date) }.map { it.id }
 
     fun level(earned: Int) = levels.last { earned >= it.from }
     fun next(earned: Int) = levels.firstOrNull { it.from > earned }

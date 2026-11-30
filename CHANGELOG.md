@@ -6,6 +6,19 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.9.0] - 2026-11-30
+
+### Added
+- **Seasonal decorations** (#13): a «For the season» shelf in the shop. A New Year tree (December and January, on the village square, glowing at night), a snowman and a sled of presents in winter, a cherry in blossom and a birdhouse in spring, a hammock in summer, a scarecrow and a pumpkin harvest in autumn. Each is sold only in its season and comes back to the village every year when the season comes round.
+- **Move the decorations** (#14): while moving things around, tap a decoration, then tap where it should stand. Hold a decoration on the map to start. «Put the decorations back» returns them to places of their own. Where you put them goes with the moving file.
+- **Houses waiting for their app** (#12): the building sheet can put up any house of the family, even one whose app isn't on the phone. It stands pale on the map, and tapping it shows how to get the app or takes it down again. Once the app is there, its pets move in.
+
+<!-- tg
+В лавке появилась полка «К сезону»: новогодняя ёлка, снеговик и сани с подарками, а весной, летом и осенью свои украшения.
+Украшения теперь можно переставлять: удерживайте палец на украшении и нажмите, где ему стоять.
+В деревне можно заранее поставить дом приложения, которого пока нет на телефоне: он стоит бледным и ждёт.
+-->
+
 ## [1.8.0] - 2026-11-29
 
 ### Added

@@ -92,43 +92,53 @@ fun ShopBody(houses: List<House>, startTab: Int = 0) {
     }
 }
 
-/** The decorations that stand in the valley. */
+/** The decorations that stand in the valley, and the seasonal ones (#13), sold only in their season. */
 @Composable
 private fun DecorShelves(levelN: Int, balance: Int) {
+    Grid(Game.decor, levelN, balance)
+    app.lingvale.ui.components.PaperSection(tr("К сезону", "For the season")) {}
+    Text(tr("Сезонные украшения продаются только в своё время года. Купленные выходят в деревню каждый год, когда оно наступает.",
+        "Seasonal decorations are sold only in their own season. Once bought, they come out in the village every year when it comes round."), style = Ink.small, modifier = Modifier.padding(bottom = 8.dp))
+    // what is in season now first
+    Grid(Game.seasonal.sortedBy { if (Game.inSeason(it)) 0 else 1 }, levelN, balance)
+}
+
+/** Decorations three to a row. */
+@Composable
+private fun Grid(items: List<app.lingvale.domain.Decor>, levelN: Int, balance: Int) {
     val c = LocalContext.current.container
     val pr by c.prefs.progress.collectAsState()
-    run {
-        run {
-            Game.decor.chunked(3).forEach { row ->
-                Row(Modifier.padding(bottom = 8.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { d ->
-                        val owned = d.id in pr.owned
-                        val locked = d.level > levelN
-                        val can = !owned && !locked && d.cost <= balance
-                        Column(
-                            Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(16.dp)).background(if (owned) Color(0x1F5E8A4E) else Ink.wash(0x10))
-                                .clickable(enabled = can) { c.prefs.update { it.copy(spent = it.spent + d.cost, owned = it.owned + d.id) } }
-                                .padding(8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            ArtIcon("decor_${d.id}", 72.dp, Modifier.alpha(if (locked) .35f else 1f))
-                            Text(d.name, style = Ink.h3.copy(fontSize = 14.sp), textAlign = TextAlign.Center, maxLines = 2, minLines = 2)
-                            Text(d.about, style = Ink.small, textAlign = TextAlign.Center, maxLines = 2, minLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                            Spacer(Modifier.weight(1f).heightIn(min = 6.dp))
-                            when {
-                                owned -> Text(tr("✓ в деревне", "✓ in the village"), style = Ink.small.copy(color = Ink.green), maxLines = 1, modifier = Modifier.padding(vertical = 4.dp))
-                                locked -> Text(tr("🔒 ${Game.levels[d.level].name}", "🔒 ${Game.levels[d.level].name}"), style = Ink.small, maxLines = 1, modifier = Modifier.padding(vertical = 4.dp))
-                                else -> Row(Modifier.clip(RoundedCornerShape(10.dp)).background(if (can) Color(0xFF6B4423) else Ink.wash(0x22)).padding(horizontal = 10.dp, vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically) {
-                                    ArtIcon("icon_firefly", 16.dp); Spacer(Modifier.width(2.dp))
-                                    Text("${d.cost}", style = Ink.h3.copy(color = if (can) Color(0xFFFFF1D6) else Ink.soft))
-                                }
-                            }
+    items.chunked(3).forEach { row ->
+        Row(Modifier.padding(bottom = 8.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            row.forEach { d ->
+                val owned = d.id in pr.owned
+                val season = Game.inSeason(d)
+                val locked = d.level > levelN
+                val can = !owned && !locked && season && d.cost <= balance
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(16.dp)).background(if (owned) Color(0x1F5E8A4E) else Ink.wash(0x10))
+                        .clickable(enabled = can) { c.prefs.update { if (d.id in it.owned) it else it.copy(spent = it.spent + d.cost, owned = it.owned + d.id) } }
+                        .padding(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    ArtIcon("decor_${d.id}", 72.dp, Modifier.alpha(if (locked || (!season && !owned)) .35f else 1f))
+                    Text(d.name, style = Ink.h3.copy(fontSize = 14.sp), textAlign = TextAlign.Center, maxLines = 2, minLines = 2)
+                    Text(d.about, style = Ink.small, textAlign = TextAlign.Center, maxLines = 2, minLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    Spacer(Modifier.weight(1f).heightIn(min = 6.dp))
+                    when {
+                        owned && season -> Text(tr("✓ в деревне", "✓ in the village"), style = Ink.small.copy(color = Ink.green), maxLines = 1, modifier = Modifier.padding(vertical = 4.dp))
+                        owned -> Text(tr("✓ выйдет ${d.whenOut}", "✓ out ${d.whenOut}"), style = Ink.small.copy(color = Ink.green), textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(vertical = 4.dp))
+                        !season -> Text(tr("в продаже ${d.whenOut}", "on sale ${d.whenOut}"), style = Ink.small, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(vertical = 4.dp))
+                        locked -> Text("🔒 ${Game.levels[d.level].name}", style = Ink.small, maxLines = 1, modifier = Modifier.padding(vertical = 4.dp))
+                        else -> Row(Modifier.clip(RoundedCornerShape(10.dp)).background(if (can) Color(0xFF6B4423) else Ink.wash(0x22)).padding(horizontal = 10.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            ArtIcon("icon_firefly", 16.dp); Spacer(Modifier.width(2.dp))
+                            Text("${d.cost}", style = Ink.h3.copy(color = if (can) Color(0xFFFFF1D6) else Ink.soft))
                         }
                     }
-                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
+            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
         }
     }
 }

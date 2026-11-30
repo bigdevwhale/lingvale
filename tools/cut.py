@@ -72,6 +72,7 @@ def save(im, name):
 LOOKS = ["tea", "gym", "burrow", "tower", "tavern", "studio", "desk", "reading", "cinema", "lodge", "gate", "workshop", "office"]
 DECOR = ["well", "lamp", "bench", "flowers", "fountain", "windmill", "signpost", "postbox",
          "haycart", "tent", "campfire", "appletree", "beehives", "board", "gazebo", "balloon"]
+SEASONAL = ["xmastree", "snowman", "sled", "cherry", "birdhouse", "hammock", "scarecrow", "pumpkins"]
 ICONS = ["firefly", "jar", "scroll", "flags"]
 GLYPHS = ["flame", "trophy", "hourglass", "checklist", "sunrise", "sun", "moon", "calendar_small",
           "up", "down", "egg", "sprout", "crown", "book", "magnifier", "link"]
@@ -107,6 +108,11 @@ def main():
             fr.thumbnail((256, 256))
             save(fr, f"decor_{name}")
         print("decor")
+    if (SHEETS / "seasonal.png").exists():
+        for name, fr in zip(SEASONAL, frames(SHEETS / "seasonal.png", 4, 2)):
+            fr.thumbnail((256, 256))
+            save(fr, f"decor_{name}")
+        print("seasonal")
     if (SHEETS / "icons.png").exists():
         for name, fr in zip(ICONS, frames(SHEETS / "icons.png", 4, 1)):
             fr.thumbnail((160, 160))

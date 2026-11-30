@@ -105,6 +105,21 @@ Objects in order: 1 a single glowing firefly, warm yellow light around its tail,
 3 a rolled parchment quest scroll tied with a red ribbon, 4 a small string of colourful triangle festival flags.""",
 }
 
+OTHER["seasonal"] = HEAD + f"""Image: a sprite sheet of 8 seasonal village decorations for a cozy village map, each a separate object.
+{OBJ}
+{VIEW}
+Layout: 4 columns x 2 rows of equal square cells on a flat solid pure magenta (#FF00FF) background. One object per cell, centered, with clear margin;
+nothing touches the cell borders. No grid lines, no shadows on the background.
+Objects in order (left to right, top to bottom):
+1 a tall New Year fir tree on a small patch of snow, decorated with red and gold baubles, a garland of small warm lights and a golden star on top, wrapped gift boxes under it,
+2 a snowman of three snowballs with a carrot nose, a knitted red scarf and a bucket hat, two twig arms (a simple object, no expression: just two coal dots for eyes),
+3 a wooden sled loaded with wrapped gift boxes tied with ribbons, on a patch of snow,
+4 a small blossoming cherry tree covered in soft pink flowers,
+5 a little wooden birdhouse on a post among spring flowers and green shoots,
+6 a striped canvas hammock hung between two short wooden posts on a patch of grass,
+7 a straw scarecrow on a wooden cross wearing a patched shirt and a straw hat (no face: a plain sack head), among a few pumpkins,
+8 a pile of orange pumpkins and squash with a woven basket of apples and a few fallen autumn leaves."""
+
 OTHER["paper"] = HEAD + """Image: a seamless tileable texture of warm old cream parchment paper for a cozy pixel game, square.
 """ + STYLE + """ Only the paper: soft fibres, faint speckles and gentle tone variation, low contrast, light colour. NO objects, NO text, NO edges, NO stains in the corners, NO vignette."""
 

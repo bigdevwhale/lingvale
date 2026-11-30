@@ -64,6 +64,7 @@ import app.lingvale.domain.tr
 import app.lingvale.ui.art.Art
 import app.lingvale.ui.art.Sprite
 import app.lingvale.ui.art.VillageMap
+import app.lingvale.ui.art.DECOR_PICK
 import app.lingvale.ui.components.Card
 import app.lingvale.ui.components.Dot
 import app.lingvale.ui.components.Gap
@@ -93,18 +94,25 @@ fun VillageScreen(houses: List<House>, onHouse: (House) -> Unit, onSettings: () 
     val c = LocalContext.current.container
     val pr by c.prefs.progress.collectAsState()
     val live = houses.filter { it.live }
-    // Moving the houses around (#10): a try-out order of the houses, kept only when «Done» is tapped; one house picked up to swap.
+    // Moving the houses around (#10) and the decorations (#14): a try-out order of the houses and places of the decorations,
+    // kept only when «Done» is tapped; one house picked up to swap, or one decoration to put somewhere else.
     var draft by remember { mutableStateOf<List<String>?>(null) }
+    var spots by remember { mutableStateOf<Map<String, Pair<Float, Float>>>(emptyMap()) }
     var picked by remember { mutableStateOf<String?>(null) }
-    androidx.compose.runtime.LaunchedEffect(arrange) { if (arrange) { draft = houses.map { it.home.id }; picked = startPicked; onArrangeStarted() } }
-    androidx.activity.compose.BackHandler(draft != null) { draft = null; picked = null }
+    var blocked by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(picked) { blocked = false }
+    val placed by c.prefs.placed.collectAsState()
+    fun startArranging(pick: String?) { draft = houses.map { it.home.id }; spots = placed; picked = pick }
+    fun stopArranging() { draft = null; picked = null }
+    androidx.compose.runtime.LaunchedEffect(arrange) { if (arrange) { startArranging(startPicked); onArrangeStarted() } }
+    androidx.activity.compose.BackHandler(draft != null) { stopArranging() }
     val shown = draft?.let { d -> d.mapNotNull { id -> houses.firstOrNull { it.home.id == id } } + houses.filter { it.home.id !in d } } ?: houses
     fun tapWhileArranging(h: House) {
         val d = draft ?: return
         val p = picked
-        when (p) {
-            null -> picked = h.home.id
-            h.home.id -> picked = null
+        when {
+            p == null || p.startsWith(DECOR_PICK) -> picked = h.home.id
+            p == h.home.id -> picked = null
             else -> {
                 val a = d.indexOf(p); val b = d.indexOf(h.home.id)
                 if (a >= 0 && b >= 0) draft = d.toMutableList().apply { this[a] = h.home.id; this[b] = p }
@@ -159,24 +167,34 @@ fun VillageScreen(houses: List<House>, onHouse: (House) -> Unit, onSettings: () 
             val w = minOf(maxWidth, maxHeight * MAP_RATIO)
             // The map fits the screen; a bigger village goes on into the lower valley, scrolled to.
             Column(Modifier.width(w).verticalScroll(rememberScrollState())) {
-                if (draft != null) VillageMap(shown, c.art, pr.owned, fair, emptyList(), ::tapWhileArranging, onBuild = onBuild?.let { {} }, style = style, picked = picked)
-                else VillageMap(houses, c.art, pr.owned, fair, chats, onHouse, onBuild = onBuild, style = style,
-                    // hold a house to start moving the houses around, with that one picked up
-                    onHouseLong = if (houses.size >= 2) ({ h -> draft = houses.map { it.home.id }; picked = h.home.id }) else null)
+                if (draft != null) VillageMap(shown, c.art, pr.owned, fair, emptyList(), ::tapWhileArranging, onBuild = onBuild?.let { {} }, style = style, picked = picked,
+                    placed = spots, onDecor = { id -> picked = if (picked == DECOR_PICK + id) null else DECOR_PICK + id },
+                    onSpot = { x, y -> picked?.takeIf { it.startsWith(DECOR_PICK) }?.let { p -> spots = spots + (p.removePrefix(DECOR_PICK) to (x to y)); picked = null } },
+                    onBlocked = { blocked = true })
+                else VillageMap(houses, c.art, pr.owned, fair, chats, onHouse, onBuild = onBuild, style = style, placed = placed,
+                    // hold a house or a decoration to start moving things around, with that one picked up
+                    onHouseLong = if (houses.size >= 2) ({ h -> startArranging(h.home.id) }) else null,
+                    onDecorLong = { id -> startArranging(DECOR_PICK + id) })
                 // room to scroll the last houses out from under the bar
                 if (draft != null) Spacer(Modifier.height(170.dp))
             }
             // Moving the houses: the bar lies over the bottom of the map, so the map keeps its size and place.
             if (draft != null) Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().paper().padding(horizontal = 14.dp, vertical = 10.dp)) {
-                Text(if (picked == null) tr("Нажмите на дом, который хотите передвинуть", "Tap the house you want to move")
-                    else tr("Теперь на дом, с которым он поменяется местами", "Now tap the house to swap it with"), style = Ink.h3)
+                Text(when {
+                    picked == null -> tr("Нажмите на дом или украшение, которое хотите передвинуть", "Tap the house or decoration you want to move")
+                    picked!!.startsWith(DECOR_PICK) && blocked -> tr("Там стоит дом – выберите другое место", "A house stands there: pick another place")
+                    picked!!.startsWith(DECOR_PICK) -> tr("Теперь нажмите туда, где ему стоять", "Now tap where it should stand")
+                    else -> tr("Теперь на дом, с которым он поменяется местами", "Now tap the house to swap it with")
+                }, style = Ink.h3)
                 Text(tr("Это примерка: пока не нажали «Готово», можно переставлять сколько угодно.", "Just trying: until you tap «Done», move them as often as you like."), style = Ink.small)
+                if (spots.isNotEmpty()) Text(tr("Вернуть украшения на их места", "Put the decorations back in their own places"), style = Ink.small.copy(color = Ink.blue),
+                    modifier = Modifier.padding(top = 4.dp).clickable { spots = emptyMap(); if (picked?.startsWith(DECOR_PICK) == true) picked = null })
                 Gap(8.dp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(tr("Отмена", "Cancel"), style = Ink.h3, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Ink.wash(0x14)).clickable { draft = null; picked = null }.padding(vertical = 10.dp))
+                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Ink.wash(0x14)).clickable { stopArranging() }.padding(vertical = 10.dp))
                     Text(tr("Готово", "Done"), style = Ink.h3.copy(color = Color(0xFFFFF1D6)), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Color(0xFF6B4423)).clickable { draft?.let(c.prefs::arrange); draft = null; picked = null }.padding(vertical = 10.dp))
+                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Color(0xFF6B4423)).clickable { draft?.let(c.prefs::arrange); c.prefs.setPlaced(spots); stopArranging() }.padding(vertical = 10.dp))
                 }
             }
         }
@@ -371,7 +389,7 @@ fun BuildSheet(all: List<House>, built: List<String>, onBuild: (House) -> Unit, 
         Text(tr("Что построить?", "What to build?"), style = Ink.head)
         Text(tr("Дом встаёт на свободную поляну, и в него сразу переезжают питомцы из приложения.", "The house goes up on a free clearing and the app's pets move straight in."), style = Ink.small)
         Gap(10.dp)
-        if (can.isEmpty()) Text(tr("Все доступные дома уже стоят в деревне.", "Every house you can build is already up."), style = Ink.body)
+        if (can.isEmpty() && later.isEmpty()) Text(tr("Все дома семейства уже стоят в деревне.", "Every house of the family is already up."), style = Ink.body)
         can.forEach { h ->
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 ArtIcon(h.art(0), 64.dp)
@@ -385,8 +403,10 @@ fun BuildSheet(all: List<House>, built: List<String>, onBuild: (House) -> Unit, 
             }
         }
         if (later.isNotEmpty()) {
-            PaperSection(tr("Нужно приложение", "Needs the app")) {
+            PaperSection(tr("Ждут приложения", "Waiting for their app")) {
                 Column {
+                    Text(tr("Такой дом можно поставить заранее: он будет стоять бледным, пока на телефоне не появится его приложение.",
+                        "You can put such a house up already: it stands pale until its app is on the phone."), style = Ink.small)
                     later.forEach { h ->
                         Row(Modifier.fillMaxWidth().clickable {
                             runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(h.home.page)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -402,10 +422,47 @@ fun BuildSheet(all: List<House>, built: List<String>, onBuild: (House) -> Unit, 
                                     else -> tr("поставьте ${h.home.app} ›", "install ${h.home.app} ›")
                                 }, style = Ink.small)
                             }
+                            Text(tr("Поставить", "Put up"), style = Ink.h3.copy(color = Ink.ink),
+                                modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Ink.wash(0x18)).clickable { onBuild(h) }.padding(horizontal = 12.dp, vertical = 8.dp))
                         }
                     }
                 }
             }
         }
+    }
+}
+
+/** A house put up ahead of its app (#12): what it waits for, the way to get it, and taking it down again. */
+@Composable
+fun WaitingSheet(h: House, onRemove: () -> Unit, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    fun open(i: android.content.Intent?) { if (i != null) runCatching { ctx.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+    val store = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(h.home.page))
+    PaperSheet(onClose) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ArtIcon(h.art(0), 72.dp, Modifier.alpha(.5f))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(h.home.house, style = Ink.head)
+                Text(tr("ждёт ${h.home.app}", "waiting for ${h.home.app}"), style = Ink.small)
+            }
+        }
+        Gap(10.dp)
+        val (say, act, intent) = when (h.status) {
+            Status.OLD -> Triple(tr("${h.home.app} стоит на телефоне, но его версия ещё не умеет разговаривать с деревней. Обновите его – и дом оживёт.",
+                "${h.home.app} is on the phone, but this version can't talk to the village yet. Update it and the house comes alive."), tr("Обновить ${h.home.app}", "Update ${h.home.app}"), store)
+            Status.ASLEEP -> Triple(tr("Телефон не даёт Lingvale разбудить ${h.home.app}. Откройте его один раз – и дом оживёт.",
+                "The phone won't let Lingvale wake ${h.home.app}. Open it once and the house comes alive."), tr("Открыть ${h.home.app}", "Open ${h.home.app}"),
+                h.pkg?.let { ctx.packageManager.getLaunchIntentForPackage(it) })
+            Status.LOCKED -> Triple(tr("${h.home.app} собран другим ключом. Поставьте его оттуда же, откуда Lingvale.",
+                "${h.home.app} is signed differently. Install it from the same place as Lingvale."), tr("Открыть страницу ${h.home.app}", "Open the ${h.home.app} page"), store)
+            else -> Triple(tr("Поставьте ${h.home.app} – и в дом переедут его питомцы, а дела в нём начнут приносить светлячков.",
+                "Install ${h.home.app} and its pets move in, and what you do in it starts bringing fireflies."), tr("Поставить ${h.home.app}", "Install ${h.home.app}"), store)
+        }
+        Text(say, style = Ink.body)
+        Gap(12.dp)
+        app.lingvale.ui.components.Btn(act, { open(intent) })
+        Gap(8.dp)
+        app.lingvale.ui.components.Btn(tr("Убрать из деревни", "Take it down"), onRemove, soft = true)
     }
 }
