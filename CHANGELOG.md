@@ -6,6 +6,15 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.9.1] - 2026-11-30
+
+### Fixed
+- **Upside-down trees in the lower valley**: the valley below the map (for a village of more than eight houses) is the map turned over so the path and the stream run on, and the trees along its edges grew upside down. It has a picture of its own now, with every tree standing upright and grass where the sky used to show at the bottom.
+
+<!-- tg
+Деревья в нижней части деревни (когда домов больше восьми) больше не растут вверх ногами.
+-->
+
 ## [1.9.0] - 2026-11-30
 
 ### Added

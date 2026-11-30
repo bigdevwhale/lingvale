@@ -375,9 +375,10 @@ private fun Valley(placed: List<House>, free: Int, spots: List<Pair<Float, Float
             }
         }) {
             val w0 = size.width; val h0 = w0 / MAP_RATIO
-            // The valley picture, and the path over it, fill the whole map's height; the lower valley shows them upside down.
+            // The valley picture, and the path over it, fill the whole map's height. The lower valley has its own picture: the
+            // valley upside down with the trees on the edges standing upright (tools/lower.py); the path over it is turned over.
+            Art.get(ctx, Style.valley(style.bg) + if (mirrored) "_low" else "")?.let { drawImage(it, IntOffset.Zero, IntSize(it.width, it.height), IntOffset.Zero, IntSize(w0.roundToInt(), h0.roundToInt()), colorFilter = dimFilter, filterQuality = FilterQuality.Low) }
             withTransform({ if (mirrored) scale(1f, -1f, Offset(w0 / 2, h0 / 2)) }) {
-                Art.get(ctx, Style.valley(style.bg))?.let { drawImage(it, IntOffset.Zero, IntSize(it.width, it.height), IntOffset.Zero, IntSize(w0.roundToInt(), h0.roundToInt()), colorFilter = dimFilter, filterQuality = FilterQuality.Low) }
                 Style.paths.firstOrNull { it.id == style.path && it.art.isNotEmpty() }?.let { p ->
                     Art.get(ctx, p.art)?.let { drawImage(it, IntOffset.Zero, IntSize(it.width, it.height), IntOffset.Zero, IntSize(w0.roundToInt(), h0.roundToInt()), colorFilter = dimFilter, filterQuality = FilterQuality.Low) }
                 }
