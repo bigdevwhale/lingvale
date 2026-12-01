@@ -6,6 +6,16 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.10.0] - 2026-12-01
+
+### Added
+- **Stashlings moves in**: its keepers live in the Storehouse, a round hut dug into a grassy hillock, with a treasure-chest house and a granary on stilts in the shop. The three keepers with the most opened finds walk in front of it; one asleep under a heap of unopened finds sleeps in the village too. A day counts the finds saved and opened. Needs Stashlings 1.1.0 or newer.
+
+<!-- tg
+В деревню переезжают Stashlings: их зверьки-хранители живут в Кладовой, круглом домике в холме.
+В лавке для неё есть домик-сундук и амбар на сваях. Нужна Stashlings 1.1.0 или новее.
+-->
+
 ## [1.9.1] - 2026-11-30
 
 ### Fixed

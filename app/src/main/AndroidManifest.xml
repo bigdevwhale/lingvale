@@ -43,6 +43,9 @@
         <package android:name="app.deskling" />
         <package android:name="app.deskling.dev" />
         <package android:name="app.deskling.demo" />
+        <package android:name="app.stashling" />
+        <package android:name="app.stashling.dev" />
+        <package android:name="app.stashling.demo" />
     </queries>
 
     <application

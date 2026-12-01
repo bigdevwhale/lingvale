@@ -34,6 +34,8 @@ SKINS = {
                  "a colourful painted wooden wagon-workshop on wheels with a striped awning, bunting of cloth flags, crates of tools and a little easel outside"),
     "office": ("a small village post station of red brick with a wooden porch, a row of pigeonholes visible in the big window, a post horn emblem over the door (NO letters), a bicycle with a basket",
                "a tiny white town hall with a clock tower (clock face without numbers), stone steps, two lamps by the door, a flag on the tower"),
+    "store": ("a cosy house shaped like a huge old wooden treasure chest with brass corners and a curved lid for a roof, a little door and round window in its front, a padlock-shaped lantern (NO letters)",
+              "a small wooden granary on mushroom-shaped stone stilts with a thatched roof, a ladder to its door, sacks and jars stacked under the eave"),
     "lodge": ("a little log cabin raised on tall wooden stilts above the grass, a ladder up to a small porch with a lantern, a pointed shingle roof with moss",
               "a wooden forest watchtower with a cosy closed cabin on top, a pitched roof, a lantern in the window, a long ladder and a small woodshed at its foot"),
     "gate": ("a little wayside rest stop: an open wooden shelter with a thatched roof over a bench, a backpack and a walking stick leaning on it, "

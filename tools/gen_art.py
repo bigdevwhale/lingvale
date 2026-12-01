@@ -51,6 +51,9 @@ HOUSES = {
     "office": "a little office built into the trunk of a huge old oak tree: a round green wooden door with a brass knob and a small brass plate (NO letters) between the roots, "
               "a round window high in the trunk glowing warm, a small clock face on the bark above the door (no numbers), a wooden mailbox stuffed with envelopes, "
               "a green banker's lamp in a lower window, a stack of folders tied with string on the step, oak leaves and acorns around",
+    "store": "a little round storehouse dug into a grassy hillock: a round blue wooden door with a brass ring between two stone posts, two round windows, "
+             "shelves of glass jars and rolled scrolls seen through an open side hatch, a small wooden chest with a brass clasp by the door, "
+             "a basket of small parcels tied with string on the step, a lantern on a hook, a few mushrooms and wildflowers on the turf roof",
     "lodge": "a small cozy log lodge at the edge of a forest: walls of dark round logs, a steep mossy shingle roof, a wide porch with a lantern "
              "hanging by the door, a stone chimney, a neat pile of firewood, a low wooden fence with an open gate, a few pinecones on the porch steps",
     "gate": "a small stone gatehouse at the edge of the valley: a low arched stone gateway with a heavy wooden gate standing open, a cozy little "
