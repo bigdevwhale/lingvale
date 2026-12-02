@@ -54,6 +54,7 @@ object Style {
         Look.WORKSHOP to listOf("Гончарная хижина" to "Potter's hut", "Фургон-мастерская" to "Workshop wagon"),
         Look.OFFICE to listOf("Почтовая станция" to "Post station", "Ратуша с часами" to "Clock-tower town hall"),
         Look.STORE to listOf("Сундук-домик" to "Treasure-chest house", "Амбар на сваях" to "Granary on stilts"),
+        Look.NEST to listOf("Домик под подушкой" to "Pillow-roof cottage", "Звездочётная башенка" to "Stargazer's tower"),
     )
 
     /** The designs of house [id] with look [look]: the original (0) and the two from the shop. */

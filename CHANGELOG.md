@@ -6,6 +6,16 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.11.0] - 2026-12-02
+
+### Added
+- **Nightnest moves in**: its residents live in the Roost, a round house woven like a nest on an old stump, with a pillow-roof cottage and a stargazer's tower in the shop. The favourite and the most grown residents at home walk in front of it; one away on a journey shows up with its bundle. A day counts the night and the naps, with the minutes slept. Needs Nightnest 1.1.0 or newer.
+
+<!-- tg
+В деревню переезжает Nightnest: его жильцы живут в Гнездовье, круглом плетёном домике на старом пне.
+В лавке для него есть домик под подушкой и звездочётная башенка. Нужен Nightnest 1.1.0 или новее.
+-->
+
 ## [1.10.0] - 2026-12-01
 
 ### Added

@@ -36,6 +36,10 @@ SKINS = {
                "a tiny white town hall with a clock tower (clock face without numbers), stone steps, two lamps by the door, a flag on the tower"),
     "store": ("a cosy house shaped like a huge old wooden treasure chest with brass corners and a curved lid for a roof, a little door and round window in its front, a padlock-shaped lantern (NO letters)",
               "a small wooden granary on mushroom-shaped stone stilts with a thatched roof, a ladder to its door, sacks and jars stacked under the eave"),
+    "nest": ("a cosy cottage whose roof is a big soft quilted pillow with tassels at the corners, a round window under a striped awning like a nightcap, "
+             "a lantern with a crescent-moon cut-out by the door and a small wooden bench with a folded blanket",
+             "a small round stone stargazing tower with a white dome and a brass telescope peeking out of its slit, a star-shaped weathervane, "
+             "a ladder to a little balcony and a lantern by the door"),
     "lodge": ("a little log cabin raised on tall wooden stilts above the grass, a ladder up to a small porch with a lantern, a pointed shingle roof with moss",
               "a wooden forest watchtower with a cosy closed cabin on top, a pitched roof, a lantern in the window, a long ladder and a small woodshed at its foot"),
     "gate": ("a little wayside rest stop: an open wooden shelter with a thatched roof over a bench, a backpack and a walking stick leaning on it, "

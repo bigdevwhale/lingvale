@@ -30,6 +30,6 @@ Each of our apps has its own pet and its own home: Puffling's puffins breathe in
 • One file with the backups of every installed app of the family and the village itself. On a new phone, install the apps, open the file in Lingvale, and each app gets its own back
 
 WHICH APPS MOVE IN
-Puffling (breathing), Pumpling (workouts), Pennyling (budget), Reelkin (films), Inkling (study), Questling (games), Songling (music), Keyling (writing), Familiar (books), Wildling (habits), Roamling (walks), Knackling (hobbies), Deskling (work) and Stashlings (saved links). Lingvale shows the ones installed on your phone; install at least one to build the first house.
+Puffling (breathing), Pumpling (workouts), Pennyling (budget), Reelkin (films), Inkling (study), Questling (games), Songling (music), Keyling (writing), Familiar (books), Wildling (habits), Roamling (walks), Knackling (hobbies), Deskling (work), Stashlings (saved links) and Nightnest (sleep). Lingvale shows the ones installed on your phone; install at least one to build the first house.
 
 Privacy: no account, no ads, no analytics, no internet permission. Lingvale reads what the family's apps on the same phone show it and sends nothing anywhere. It changes nothing in those apps, except when you load a moving file yourself and confirm.

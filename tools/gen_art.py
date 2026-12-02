@@ -54,6 +54,9 @@ HOUSES = {
     "store": "a little round storehouse dug into a grassy hillock: a round blue wooden door with a brass ring between two stone posts, two round windows, "
              "shelves of glass jars and rolled scrolls seen through an open side hatch, a small wooden chest with a brass clasp by the door, "
              "a basket of small parcels tied with string on the step, a lantern on a hook, a few mushrooms and wildflowers on the turf roof",
+    "nest": "a little round house woven like a huge bird's nest of twigs and straw, sitting on a short sturdy tree stump between its roots: "
+            "a domed thatched roof with a small brass crescent-moon weathervane, a round window with pale blue curtains, a small round wooden door "
+            "with a short ladder up to it, a basket of three speckled eggs on the step, a lantern on a hook, a few poppies and a soft feather on the grass",
     "lodge": "a small cozy log lodge at the edge of a forest: walls of dark round logs, a steep mossy shingle roof, a wide porch with a lantern "
              "hanging by the door, a stone chimney, a neat pile of firewood, a low wooden fence with an open gate, a few pinecones on the porch steps",
     "gate": "a small stone gatehouse at the edge of the valley: a low arched stone gateway with a heavy wooden gate standing open, a cozy little "

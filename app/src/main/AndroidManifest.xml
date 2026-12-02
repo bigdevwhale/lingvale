@@ -46,6 +46,9 @@
         <package android:name="app.stashling" />
         <package android:name="app.stashling.dev" />
         <package android:name="app.stashling.demo" />
+        <package android:name="app.nightnest" />
+        <package android:name="app.nightnest.dev" />
+        <package android:name="app.nightnest.demo" />
     </queries>
 
     <application
