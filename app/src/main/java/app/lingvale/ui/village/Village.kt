@@ -123,7 +123,8 @@ fun VillageScreen(houses: List<House>, onHouse: (House) -> Unit, onSettings: () 
     val total = Game.gathered(live, pr.start) + pr.bonus
     val balance = total - pr.spent
     val level = Game.level(total); val next = Game.next(total)
-    val chats = remember(houses) { Game.chat(live) }
+    val talk by c.prefs.talk.collectAsState()
+    val chats = remember(houses, talk) { if (talk) Game.chat(live) else emptyList() }
     val fair = Game.fair(live)
     var sheet by remember { mutableStateOf<String?>(null) }
     val style by c.prefs.style.collectAsState()

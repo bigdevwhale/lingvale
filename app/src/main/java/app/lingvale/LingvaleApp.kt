@@ -53,6 +53,15 @@ class Prefs(ctx: Context) {
     val placed: StateFlow<Map<String, Pair<Float, Float>>> = _placed
     fun setPlaced(m: Map<String, Pair<Float, Float>>) { sp.edit().putString("placed", placedString(m)).apply(); _placed.value = m }
 
+    private val _all = MutableStateFlow(sp.getBoolean("showAll", false))
+    /** Whether the village shows every house of the family (#12), the ones not built yet standing pale. */
+    val showAll: StateFlow<Boolean> = _all
+    fun setShowAll(v: Boolean) { sp.edit().putBoolean("showAll", v).apply(); _all.value = v }
+    private val _talk = MutableStateFlow(sp.getBoolean("talk", true))
+    /** Whether the residents say things over their houses (#19). */
+    val talk: StateFlow<Boolean> = _talk
+    fun setTalk(v: Boolean) { sp.edit().putBoolean("talk", v).apply(); _talk.value = v }
+
     var askedToBuild: Boolean
         get() = sp.getBoolean("askedToBuild", false)
         set(v) = sp.edit().putBoolean("askedToBuild", v).apply()

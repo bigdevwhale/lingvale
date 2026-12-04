@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -180,7 +181,16 @@ fun decorLayout(owned: Set<String>, spots: List<Pair<Float, Float>>, scale: Floa
     // Put by the player in the lower valley: there if it is open and reaches that far, else it finds a place of its own.
     val lowH = lower?.let { lowerHeight((it + 1) / 2) }
     val below = if (lowH == null) emptyMap() else mine.filterValues { it.second >= 1f }.mapValues { (_, at) -> at.first to at.second - 1f }.filterValues { it.second <= lowH }
-    val up = decorPlaces(ids - below.keys, spots, scale, mirrored = false, height = 1f, force = lower == null, fixed = mine.filterValues { it.second < 1f })
+    val fixedUp = mine.filterValues { it.second < 1f }
+    // With the lower valley open, the things that find their own place are shared out between the two stretches by their
+    // height (#14), so the map isn't crowded while the valley below stands bare. The big ones (a balloon, the windmill)
+    // keep to the map, as before (#9); the rest go down by turns, so both stretches get big and small.
+    val down = if (lowH == null) emptySet() else {
+        val share = lowH / (1f + lowH)
+        ids.filter { it !in below && it !in fixedUp && decorW(it) < .11f }.sortedByDescending { decorW(it) }
+            .filterIndexed { j, _ -> ((j + 1) * share).toInt() > (j * share).toInt() }.toSet()
+    }
+    val up = decorPlaces(ids - below.keys - down, spots, scale, mirrored = false, height = 1f, force = lower == null, fixed = fixedUp)
     if (lower == null) return up to emptyMap()
     return up to decorPlaces(ids - up.keys, LOWER.take(lower), 1f, mirrored = true, height = lowH!!, force = true, fixed = below)
 }
@@ -275,6 +285,26 @@ private fun DrawScope.img(b: ImageBitmap, cx: Float, foot: Float, w: Float, filt
 }
 
 
+/** The painted part of a resident's picture, so every kind stands the same height however much air its frame has (#21). */
+private val painted = java.util.IdentityHashMap<ImageBitmap, android.graphics.Rect>()
+private fun paintedPart(b: ImageBitmap): android.graphics.Rect = synchronized(painted) {
+    painted.getOrPut(b) {
+        val bm = b.asAndroidBitmap(); val w = bm.width; val h = bm.height
+        val px = IntArray(w * h); bm.getPixels(px, 0, w, 0, 0, w, h)
+        var l = w; var t = h; var r = -1; var btm = -1
+        for (y in 0 until h) for (x in 0 until w) if ((px[y * w + x] ushr 24) > 40) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > btm) btm = y }
+        if (r < 0) android.graphics.Rect(0, 0, w, h) else android.graphics.Rect(l, t, r + 1, btm + 1)
+    }
+}
+
+/** Draws the painted part [src] of [b] [h] tall, its feet at ([cx], [foot]). */
+private fun DrawScope.part(b: ImageBitmap, src: android.graphics.Rect, cx: Float, foot: Float, w: Float, h: Float, filter: ColorFilter?, flip: Boolean) {
+    val dst = IntOffset((cx - w / 2).roundToInt(), (foot - h).roundToInt())
+    val sz = IntSize(w.roundToInt().coerceAtLeast(1), h.roundToInt().coerceAtLeast(1))
+    val draw: DrawScope.() -> Unit = { drawImage(b, IntOffset(src.left, src.top), IntSize(src.width(), src.height()), dst, sz, colorFilter = filter, filterQuality = FilterQuality.Low) }
+    if (flip) withTransform({ scale(-1f, 1f, Offset(cx, foot)) }, draw) else draw()
+}
+
 /**
  * The lower valley, below the end of the picture, for a village of more houses than the map holds: the same valley
  * mirrored, so the path and the stream run on, with three rows of clearings (centre x, foot line in heights of the map).
@@ -282,8 +312,8 @@ private fun DrawScope.img(b: ImageBitmap, cx: Float, foot: Float, w: Float, filt
 private val LOWER = listOf(.21f to .30f, .79f to .31f, .20f to .60f, .80f to .59f, .21f to .88f, .79f to .87f)
 /** How far the lower valley reaches for [rows] rows of clearings, in heights of the map: just past their residents. */
 private fun lowerHeight(rows: Int) = when (rows) { 1 -> .40f; 2 -> .69f; else -> .95f }
-/** How many houses stand on the map before the lower valley opens. */
-private const val UPPER = 8
+/** How many houses stand on the map before the lower valley opens: with its six clearings, the whole family of 15 fits (#20). */
+private const val UPPER = 9
 
 /**
  * The village map. [owned] decorations stand where they belong (out of the houses' way); [fair] hangs flags; [chats]
@@ -438,8 +468,11 @@ private fun Valley(placed: List<House>, free: Int, spots: List<Pair<Float, Float
                 }
             }
             // The residents: each team walks on the grass in front of its house; after dark by the campfire, if there is one.
+            // They come out once the house has worked today (#17); till then they stay in, so an empty doorstep says «not yet».
+            val day = today()
             placed.forEachIndexed { i, h ->
                 if (!h.live || h.pkg == null) return@forEachIndexed
+                if (!BuildConfig.SHOTS && h.snap!!.days.none { it.d == day && (it.n > 0 || it.min > 0) }) return@forEachIndexed
                 val (x, y) = spots[i]
                 h.snap!!.walkers.take(3).forEachIndexed { k, p ->
                     val seed = (p.id * 31 + i * 7 + k).toInt()
@@ -456,12 +489,16 @@ private fun Valley(placed: List<House>, free: Int, spots: List<Pair<Float, Float
                     // An app that names the frame has its own pictures past the third (Roamling's grown forms), so no sleeping one.
                     val frame = when { p.frame >= 0 -> p.frame; sleep && p.stage >= 3 -> 5; p.stage <= 1 -> 0; p.stage == 2 -> 1; else -> 2 }
                     val b = art.get(h.pkg, "pet_${p.species}_$frame") ?: return@forEachIndexed
-                    val ph2 = when (p.stage) { 1 -> .042f; 2 -> .052f; else -> .062f } * h0
-                    val pw = ph2 * b.width / b.height
+                    // every kind the same height for its stage, measured by what is painted, not by the frame (#21)
+                    val src = paintedPart(b)
+                    var ph2 = when { p.stage <= 1 -> .034f; p.stage == 2 -> .042f; else -> .05f } * h0
+                    var pw = ph2 * src.width() / src.height()
+                    // a long, low one (a snake, a dragon lying down) doesn't stretch across the meadow
+                    if (pw > ph2 * 1.6f) { pw = ph2 * 1.6f; ph2 = pw * src.height() / src.width() }
                     val bob = if (amp > 0) abs(sin(t * 5f + ph)) * h0 * .003f else 0f
                     things += Thing(footY) {
                         drawOval(Color(0x33000000), Offset(px * w0 - pw * .3f, footY * h0 - h0 * .004f), Size(pw * .6f, h0 * .008f))
-                        img(b, px * w0, footY * h0 - bob, pw, if (atFire) null else dimFilter, flip = goingLeft)
+                        part(b, src, px * w0, footY * h0 - bob, pw, ph2, if (atFire) null else dimFilter, goingLeft)
                     }
                 }
             }

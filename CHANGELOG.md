@@ -6,6 +6,25 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.12.0] - 2026-12-04
+
+### Added
+- **Every house (#12).** Settings → «Every house» puts the rest of the family in the valley too, pale until built; a tap on a pale one opens «What to build?».
+- **Quiet residents (#19).** Settings → «No speech» stops the residents' lines over the houses.
+- **Who worked today shows (#17).** Residents come out for a walk once their house has worked today; until then they stay in, so an empty doorstep means «not yet».
+
+### Fixed
+- **All fifteen houses fit (#20).** The map holds nine houses before the lower valley, so the whole family stands in the village.
+- **Residents the same size (#21).** A resident is measured by what is painted, not by its frame: every kind stands the same height for its stage, and a long one no longer stretches across the meadow.
+- **Decorations spread out (#14).** Once the lower valley opens, the decorations that find their own place are shared between both stretches; the big ones (the balloon, the windmill, the tent) keep to the map.
+
+<!-- tg
+В деревне помещаются все 15 домов, а питомцы разных приложений теперь одного роста
+Жители выходят гулять, только когда дом сегодня поработал – сразу видно, где ещё ничего не было
+В настройках: «Все дома» показывает и непостроенные дома, «Без реплик» убирает фразы жителей
+Украшения распределяются и по нижней долине
+-->
+
 ## [1.11.0] - 2026-12-02
 
 ### Added

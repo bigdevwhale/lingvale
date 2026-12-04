@@ -67,7 +67,12 @@ fun Root() {
     // The village is what the player built, in building order; a house whose app is gone stays out until it's back.
     val houses = remember(all, built) { built.mapNotNull { id -> all.firstOrNull { it.home.id == id && it.live } } }
     // On the map stand also the houses put up ahead of their app (#12), pale until it comes.
-    val village = remember(all, built) { built.mapNotNull { id -> all.firstOrNull { it.home.id == id } } }
+    val showAll by c.prefs.showAll.collectAsState()
+    // With «every house» on (#12), the rest of the family stands there too, pale, after the built ones; a tap builds one.
+    val village = remember(all, built, showAll) {
+        built.mapNotNull { id -> all.firstOrNull { it.home.id == id } } +
+            if (showAll) all.filter { it.home.id !in built }.map { it.copy(snap = null) } else emptyList()
+    }
     val canBuild = all.any { it.home.id !in built }
     val pr by c.prefs.progress.collectAsState()
     var building by remember { mutableStateOf(false) }
@@ -80,7 +85,7 @@ fun Root() {
     Column(Modifier.fillMaxSize().background(C.bg)) {
         Box(Modifier.weight(1f)) {
             when (tab) {
-                0 -> VillageScreen(village, { house = it }, { settings = true }, { shop = true }, onBuild = if (canBuild) ({ building = true }) else null, arrange = arrange, onArrangeStarted = { arrange = false })
+                0 -> VillageScreen(village, { if (it.home.id in built) house = it else building = true }, { settings = true }, { shop = true }, onBuild = if (canBuild && !showAll) ({ building = true }) else null, arrange = arrange, onArrangeStarted = { arrange = false })
                 1 -> BestiaryScreen(houses)
                 else -> DaysScreen(houses)
             }
@@ -158,6 +163,19 @@ private fun SettingsSheet(onClose: () -> Unit, onArrange: (() -> Unit)? = null) 
                 app.lingvale.ui.components.PaperSection(tr("Дома и украшения", "Houses and decorations")) {}
                 Pill(tr("Переставить", "Move things around"), false, onArrange)
                 Text(tr("Или удерживайте палец на любом доме или украшении в деревне.", "Or hold your finger on any house or decoration in the village."), style = app.lingvale.ui.theme.Ink.small, modifier = Modifier.padding(top = 4.dp))
+            }
+            app.lingvale.ui.components.PaperSection(tr("Деревня", "The village")) {}
+            val showAll by c.prefs.showAll.collectAsState()
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Pill(tr("Мои дома", "My houses"), !showAll, { c.prefs.setShowAll(false) })
+                Pill(tr("Все дома", "Every house"), showAll, { c.prefs.setShowAll(true) })
+            }
+            Text(tr("«Все дома» ставят в долину и остальные дома семейства – бледными, пока их не построите. Нажмите на бледный дом, чтобы построить.",
+                "«Every house» puts the rest of the family in the valley too, pale until built. Tap a pale house to build it."), style = app.lingvale.ui.theme.Ink.small, modifier = Modifier.padding(top = 4.dp))
+            val talk by c.prefs.talk.collectAsState()
+            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Pill(tr("Жители говорят", "Residents talk"), talk, { c.prefs.setTalk(true) })
+                Pill(tr("Без реплик", "No speech"), !talk, { c.prefs.setTalk(false) })
             }
             MovingSection()
             app.lingvale.ui.components.PaperSection(tr("О деревне", "About")) {}
