@@ -49,6 +49,9 @@
         <package android:name="app.nightnest" />
         <package android:name="app.nightnest.dev" />
         <package android:name="app.nightnest.demo" />
+        <package android:name="app.nooklings" />
+        <package android:name="app.nooklings.dev" />
+        <package android:name="app.nooklings.demo" />
     </queries>
 
     <application

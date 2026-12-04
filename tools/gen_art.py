@@ -57,6 +57,9 @@ HOUSES = {
     "nest": "a little round house woven like a huge bird's nest of twigs and straw, sitting on a short sturdy tree stump between its roots: "
             "a domed thatched roof with a small brass crescent-moon weathervane, a round window with pale blue curtains, a small round wooden door "
             "with a short ladder up to it, a basket of three speckled eggs on the step, a lantern on a hook, a few poppies and a soft feather on the grass",
+    "nook": "a small cosy whitewashed cottage with a steep roof of warm brown shingles and a big round brick chimney with a curl of smoke, "
+            "a wide window with a shelf of small glass jars glowing amber, gold and pale blue inside, a sprig of red rowan berries on the windowsill, "
+            "a small arched wooden door with a knitted mat, a pair of grey felt boots by the step, a basket of yarn balls on a little bench, a lantern on a hook",
     "lodge": "a small cozy log lodge at the edge of a forest: walls of dark round logs, a steep mossy shingle roof, a wide porch with a lantern "
              "hanging by the door, a stone chimney, a neat pile of firewood, a low wooden fence with an open gate, a few pinecones on the porch steps",
     "gate": "a small stone gatehouse at the edge of the valley: a low arched stone gateway with a heavy wooden gate standing open, a cozy little "

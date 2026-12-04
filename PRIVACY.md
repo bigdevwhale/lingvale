@@ -14,7 +14,7 @@ even have the permission to use the internet, and we run no server, so nothing f
 
 - **The other apps of the family.** Lingvale reads, on the phone, what the -ling apps installed on the same
   phone (Puffling, Pumpling, Pennyling, Inkling, Questling, Songling, Keyling, Familiar, Reelkin, Wildling,
-  Roamling, Knackling, Deskling, Stashlings, Nightnest) show it through their read-only bridge: their pets and the kinds of pets,
+  Roamling, Knackling, Deskling, Stashlings, Nightnest, Nooklings) show it through their read-only bridge: their pets and the kinds of pets,
   which days something was done and the last week's events (for Pennyling, the category and the amount as
   Pennyling writes it). Each app answers only Lingvale signed with our own key.
 - **Which of them are installed.** To show a house or an empty plot, Lingvale checks which of these apps are
@@ -78,7 +78,7 @@ Lingvale — приложение под Android: пиксельная дере�
 
 - **Другие приложения семейства.** Lingvale читает на телефоне то, что установленные на нём приложения
   семейства (Puffling, Pumpling, Pennyling, Inkling, Questling, Songling, Keyling, Familiar, Reelkin, Wildling,
-  Roamling, Knackling, Deskling, Stashlings, Nightnest) показывают ей через свой мост только для чтения: питомцев и их виды,
+  Roamling, Knackling, Deskling, Stashlings, Nightnest, Nooklings) показывают ей через свой мост только для чтения: питомцев и их виды,
   в какие дни что-то было сделано, и события последней недели (для Pennyling — категорию и сумму так,
   как их записал Pennyling). Каждое приложение отвечает только Lingvale, подписанной нашим ключом.
 - **Какие из них установлены.** Чтобы показать дом или пустой участок, Lingvale проверяет, какие из этих

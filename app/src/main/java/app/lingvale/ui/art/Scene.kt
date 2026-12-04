@@ -307,12 +307,13 @@ private fun DrawScope.part(b: ImageBitmap, src: android.graphics.Rect, cx: Float
 
 /**
  * The lower valley, below the end of the picture, for a village of more houses than the map holds: the same valley
- * mirrored, so the path and the stream run on, with three rows of clearings (centre x, foot line in heights of the map).
+ * mirrored, so the path and the stream run on, with three rows of clearings (centre x, foot line in heights of the map)
+ * and a seventh at the end of the path, at the very bottom, as on the map above.
  */
-private val LOWER = listOf(.21f to .30f, .79f to .31f, .20f to .60f, .80f to .59f, .21f to .88f, .79f to .87f)
-/** How far the lower valley reaches for [rows] rows of clearings, in heights of the map: just past their residents. */
-private fun lowerHeight(rows: Int) = when (rows) { 1 -> .40f; 2 -> .69f; else -> .95f }
-/** How many houses stand on the map before the lower valley opens: with its six clearings, the whole family of 15 fits (#20). */
+private val LOWER = listOf(.21f to .30f, .79f to .31f, .20f to .60f, .80f to .59f, .21f to .88f, .79f to .87f, .50f to .985f)
+/** How far the lower valley reaches for [rows] rows of clearings, in heights of the map: just past their residents; the whole picture for the seventh. */
+private fun lowerHeight(rows: Int) = when (rows) { 1 -> .40f; 2 -> .69f; 3 -> .95f; else -> 1f }
+/** How many houses stand on the map before the lower valley opens: with its seven clearings, the whole family of 16 fits (#20). */
 private const val UPPER = 9
 
 /**

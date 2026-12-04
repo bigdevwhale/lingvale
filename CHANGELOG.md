@@ -6,6 +6,19 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.13.0] - 2026-12-04
+
+### Added
+- **Nooklings moves in**: its lodgers live in the Nook, a whitewashed cottage with a big chimney and glowing jars on the windowsill, with a jam-jar house and a felt-boot house in the shop. The three fullest lodgers walk in front of it; a hungry one dozes in its scarf. A day counts the jars caught that day; the last week shows each jar by its kind and whom it fed, never its words, sound or photo. Needs Nooklings 1.3.0 or newer.
+
+### Fixed
+- **Sixteen houses fit.** The lower valley has a seventh clearing at the end of the path, so the whole family, Nooklings included, stands in the village.
+
+<!-- tg
+В деревню переезжают Ютята: их жильцы живут в Светёлке, беленом домике с банками уюта на окне.
+В лавке для неё есть домик-банка и домик-валенок. Нужны Ютята 1.3.0 или новее.
+-->
+
 ## [1.12.0] - 2026-12-04
 
 ### Added
