@@ -26,7 +26,7 @@
 
 ## Какие приложения уже переезжают
 
-Puffling, Pumpling, Pennyling, Reelkin, Inkling, Questling, Songling, Keyling и Familiar – им нужна версия, вышедшая вместе с Lingvale 1.0 или новее, Wildling, Roamling, Knackling и Deskling – с версии 1.0, Stashlings и Nightnest – с 1.1, Nooklings – с 1.3, а Echoling (Словечки) – с 1.0.
+Puffling, Pumpling, Pennyling, Reelkin, Inkling, Questling, Songling, Keyling и Familiar – им нужна версия, вышедшая вместе с Lingvale 1.0 или новее, Wildling, Roamling, Knackling и Deskling – с версии 1.0, Stashlings и Nightnest – с 1.1, Nooklings – с 1.3, а Echoling (Словечки) и Bloomling (Палисадник) – с 1.0.
 
 ## Как это устроено
 

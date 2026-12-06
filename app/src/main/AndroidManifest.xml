@@ -55,6 +55,9 @@
         <package android:name="app.echoling" />
         <package android:name="app.echoling.dev" />
         <package android:name="app.echoling.demo" />
+        <package android:name="app.bloomling" />
+        <package android:name="app.bloomling.dev" />
+        <package android:name="app.bloomling.demo" />
     </queries>
 
     <application

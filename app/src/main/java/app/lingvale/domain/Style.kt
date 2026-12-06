@@ -57,6 +57,7 @@ object Style {
         Look.NEST to listOf("Домик под подушкой" to "Pillow-roof cottage", "Звездочётная башенка" to "Stargazer's tower"),
         Look.NOOK to listOf("Домик-банка" to "Jam-jar house", "Домик-валенок" to "Felt-boot house"),
         Look.FERRY to listOf("Домик-глобус" to "Globe house", "Домик-словарь" to "Dictionary house"),
+        Look.GARDEN to listOf("Домик-лейка" to "Watering-can house", "Домик в горшке" to "Flowerpot house"),
     )
 
     /** The designs of house [id] with look [look]: the original (0) and the two from the shop. */

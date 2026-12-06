@@ -53,6 +53,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.lingvale.container
 import app.lingvale.data.House
@@ -401,9 +402,9 @@ private fun Residents(h: House) {
             rest.chunked(4).forEach { row ->
                 Row(Modifier.fillMaxWidth()) {
                     row.forEach { p ->
-                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(Modifier.weight(1f).padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Sprite(h.pkg!!, p.species, p.stage, 54.dp, shiny = p.shiny, frame = p.frame)
-                            Text(if (p.egg) tr("яйцо", "egg") else petName(h, p), style = Ink.small.copy(color = Ink.ink), maxLines = 1)
+                            Text(if (p.egg) tr("яйцо", "egg") else petName(h, p), style = Ink.small.copy(color = Ink.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(if (p.egg) "${(p.progress * 100).toInt()}%" else stageName(p.stage).lowercase(), style = Ink.small, maxLines = 1)
                         }
                     }

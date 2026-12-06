@@ -309,16 +309,16 @@ private fun DrawScope.part(b: ImageBitmap, src: android.graphics.Rect, cx: Float
  * The lower valley, below the end of the picture, for a village of more houses than the map holds: the same valley
  * mirrored, so the path and the stream run on, with three rows of clearings (centre x, foot line in heights of the map)
  * and a seventh at the end of the path, at the very bottom, as on the map above. An eighth stands below the end of the
- * path, on a strip of meadow that lengthens the valley (see [MEADOW_BELOW]), so all seventeen houses fit.
+ * path, on a strip of meadow that lengthens the valley (see [MEADOW_BELOW]), and a ninth beside it on the same meadow, so all eighteen houses fit.
  */
-private val LOWER = listOf(.21f to .30f, .79f to .31f, .20f to .60f, .80f to .59f, .21f to .88f, .79f to .87f, .50f to .985f, .30f to 1.19f)
+private val LOWER = listOf(.21f to .30f, .79f to .31f, .20f to .60f, .80f to .59f, .21f to .88f, .79f to .87f, .50f to .985f, .30f to 1.19f, .70f to 1.20f)
 /** The first [n] clearings of the lower valley. */
 private fun lowerSpots(n: Int) = LOWER.take(n)
-/** How far the lower valley reaches for [n] clearings, in heights of the map: just past their residents; the whole picture for the seventh, the meadow below for the eighth. */
+/** How far the lower valley reaches for [n] clearings, in heights of the map: just past their residents; the whole picture for the seventh, the meadow below for the eighth and the ninth. */
 private fun lowerHeight(n: Int) = when (n) { 1, 2 -> .40f; 3, 4 -> .69f; 5, 6 -> .95f; 7 -> 1f; else -> 1f + MEADOW_BELOW }
-/** How far the meadow below the lower valley reaches, for the eighth house, in heights of the map. */
+/** How far the meadow below the lower valley reaches, for the eighth and ninth houses, in heights of the map. */
 private const val MEADOW_BELOW = .27f
-/** How many houses stand on the map before the lower valley opens: with its eight clearings, the whole family of 17 fits (#20). */
+/** How many houses stand on the map before the lower valley opens: with its nine clearings, the whole family of 18 fits (#20). */
 private const val UPPER = 9
 
 /**

@@ -6,6 +6,20 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.15.0] - 2026-12-06
+
+### Added
+- **Bloomling moves in**: its garden folk live in the Garden cottage, a honey-coloured cottage with a picket fence and flower beds, with a watering-can house and a flowerpot house in the shop. A day counts the moods told that day; the last week shows each mood and its shade, never the diary lines or photos.
+
+### Fixed
+- **Eighteen houses fit.** The meadow below the lower valley has a ninth clearing, beside the eighth.
+- **Long names in the residents grid** end with an ellipsis instead of running into the next name.
+
+<!-- tg
+В деревню переезжает Палисадник: его садовый народец живёт в Садовом домике – медовом домике с белым заборчиком и клумбами.
+В лавке для него есть домик-лейка и домик в горшке, а на лугу в нижней долине появилась девятая поляна – теперь помещаются все восемнадцать домов.
+-->
+
 ## [1.14.0] - 2026-12-06
 
 ### Added

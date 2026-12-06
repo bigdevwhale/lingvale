@@ -48,6 +48,10 @@ SKINS = {
               "a small round door and round windows cut into it, a little curved roof like a meridian ring, steps up to the door, a lantern by the steps",
               "a cosy little house shaped like a huge thick open book standing upright like a tent: the cover as the roof in deep red with gold corners, "
               "pages as cream walls with a small arched door and two windows, a ribbon bookmark hanging down by the door, blank pages (NO letters)"),
+    "garden": ("a cosy little house shaped like a giant old tin watering can lying on the grass: a small round door and a window in its side, "
+               "the spout as a little chimney with a curl of smoke, the handle arching over the roof, flowers growing around its base, a lantern by the door",
+               "a cosy little house inside a huge terracotta flower pot: the pot as the round walls with a small arched door and two windows, "
+               "a roof of big green leaves with a tall pink peony bloom on top, a few daisies by the step and a lantern on a hook"),
     "lodge": ("a little log cabin raised on tall wooden stilts above the grass, a ladder up to a small porch with a lantern, a pointed shingle roof with moss",
               "a wooden forest watchtower with a cosy closed cabin on top, a pitched roof, a lantern in the window, a long ladder and a small woodshed at its foot"),
     "gate": ("a little wayside rest stop: an open wooden shelter with a thatched roof over a bench, a backpack and a walking stick leaning on it, "

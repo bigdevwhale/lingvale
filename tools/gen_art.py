@@ -63,6 +63,9 @@ HOUSES = {
     "ferry": "a small cosy ferryman's cottage on the bank of a little stream, built of pale stone with a teal wooden upper floor and a red tiled roof, "
              "a short wooden jetty in front with a small moored rowing boat, a wooden signpost with several blank arrow boards pointing different ways (NO letters), "
              "a few blank postcards pinned by the door, a round window, a lantern on a post at the end of the jetty, reeds and a few water lilies",
+    "garden": "a small cosy garden cottage of honey-coloured plaster with a round green door and a little porch roof, a pale shingle roof with a dormer window, "
+              "a low white picket fence around a front garden of flower beds full of daisies, sunflowers, bluebells and a small cactus in a pot, "
+              "a flagstone path to the door, a watering can and a tiny wheelbarrow by the fence, climbing roses by the window, a lantern on a post",
     "lodge": "a small cozy log lodge at the edge of a forest: walls of dark round logs, a steep mossy shingle roof, a wide porch with a lantern "
              "hanging by the door, a stone chimney, a neat pile of firewood, a low wooden fence with an open gate, a few pinecones on the porch steps",
     "gate": "a small stone gatehouse at the edge of the valley: a low arched stone gateway with a heavy wooden gate standing open, a cozy little "
