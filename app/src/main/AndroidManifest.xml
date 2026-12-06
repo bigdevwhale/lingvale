@@ -52,6 +52,9 @@
         <package android:name="app.nooklings" />
         <package android:name="app.nooklings.dev" />
         <package android:name="app.nooklings.demo" />
+        <package android:name="app.echoling" />
+        <package android:name="app.echoling.dev" />
+        <package android:name="app.echoling.demo" />
     </queries>
 
     <application

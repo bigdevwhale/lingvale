@@ -4,7 +4,7 @@ import app.lingvale.domain.Words
 import app.lingvale.domain.tr
 
 /** How a house looks in the village. */
-enum class Look { TEA, GYM, BURROW, TOWER, TAVERN, STUDIO, DESK, READING, CINEMA, LODGE, GATE, WORKSHOP, OFFICE, STORE, NEST, NOOK }
+enum class Look { TEA, GYM, BURROW, TOWER, TAVERN, STUDIO, DESK, READING, CINEMA, LODGE, GATE, WORKSHOP, OFFICE, STORE, NEST, NOOK, FERRY }
 
 /**
  * One app of the -ling family: its house in the village. [bridged] apps already speak to Lingvale;
@@ -72,6 +72,9 @@ object Family {
         Home("nooklings", "Nooklings", "Светёлка", "Nook", Look.NOOK, 0xFFB8832F,
             Words("банка", "банки", "банок", "jar", "jars"), false,
             "Банки уюта и жильцы, что их едят", "Jars of cosy moments and the lodgers who eat them", "Банка", "Jar", bridged = true),
+        Home("echoling", "Echoling", "Переправа", "Ferry house", Look.FERRY, 0xFF2E8C8C,
+            Words("урок", "урока", "уроков", "lesson", "lessons"), true,
+            "Иностранные языки и питомцы-слова", "Foreign languages and pets that are words", "Урок", "Lesson", bridged = true),
     )
     val byId = all.associateBy { it.id }
 }

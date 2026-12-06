@@ -60,6 +60,9 @@ HOUSES = {
     "nook": "a small cosy whitewashed cottage with a steep roof of warm brown shingles and a big round brick chimney with a curl of smoke, "
             "a wide window with a shelf of small glass jars glowing amber, gold and pale blue inside, a sprig of red rowan berries on the windowsill, "
             "a small arched wooden door with a knitted mat, a pair of grey felt boots by the step, a basket of yarn balls on a little bench, a lantern on a hook",
+    "ferry": "a small cosy ferryman's cottage on the bank of a little stream, built of pale stone with a teal wooden upper floor and a red tiled roof, "
+             "a short wooden jetty in front with a small moored rowing boat, a wooden signpost with several blank arrow boards pointing different ways (NO letters), "
+             "a few blank postcards pinned by the door, a round window, a lantern on a post at the end of the jetty, reeds and a few water lilies",
     "lodge": "a small cozy log lodge at the edge of a forest: walls of dark round logs, a steep mossy shingle roof, a wide porch with a lantern "
              "hanging by the door, a stone chimney, a neat pile of firewood, a low wooden fence with an open gate, a few pinecones on the porch steps",
     "gate": "a small stone gatehouse at the edge of the valley: a low arched stone gateway with a heavy wooden gate standing open, a cozy little "

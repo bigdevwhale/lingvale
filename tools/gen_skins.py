@@ -44,6 +44,10 @@ SKINS = {
              "a small wooden door and a tiny chimney poking through the cloth, a little paper label on the jar left blank (NO letters)",
              "a cosy little house shaped like a giant grey felt boot (valenok) lying on the grass with a small roof on its top opening, a round door and a window in its side, "
              "a red knitted scarf hung along its edge and a lantern by the door"),
+    "ferry": ("a cosy little round house shaped like a big old globe on a brass stand: the globe is the house with painted blue seas and green-beige lands, "
+              "a small round door and round windows cut into it, a little curved roof like a meridian ring, steps up to the door, a lantern by the steps",
+              "a cosy little house shaped like a huge thick open book standing upright like a tent: the cover as the roof in deep red with gold corners, "
+              "pages as cream walls with a small arched door and two windows, a ribbon bookmark hanging down by the door, blank pages (NO letters)"),
     "lodge": ("a little log cabin raised on tall wooden stilts above the grass, a ladder up to a small porch with a lantern, a pointed shingle roof with moss",
               "a wooden forest watchtower with a cosy closed cabin on top, a pitched roof, a lantern in the window, a long ladder and a small woodshed at its foot"),
     "gate": ("a little wayside rest stop: an open wooden shelter with a thatched roof over a bench, a backpack and a walking stick leaning on it, "

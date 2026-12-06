@@ -179,7 +179,7 @@ fun decorLayout(owned: Set<String>, spots: List<Pair<Float, Float>>, scale: Floa
     val ids = Game.standing(owned, date)
     val mine = placed.filterKeys { it in ids }
     // Put by the player in the lower valley: there if it is open and reaches that far, else it finds a place of its own.
-    val lowH = lower?.let { lowerHeight((it + 1) / 2) }
+    val lowH = lower?.let { lowerHeight(it) }
     val below = if (lowH == null) emptyMap() else mine.filterValues { it.second >= 1f }.mapValues { (_, at) -> at.first to at.second - 1f }.filterValues { it.second <= lowH }
     val fixedUp = mine.filterValues { it.second < 1f }
     // With the lower valley open, the things that find their own place are shared out between the two stretches by their
@@ -192,7 +192,7 @@ fun decorLayout(owned: Set<String>, spots: List<Pair<Float, Float>>, scale: Floa
     }
     val up = decorPlaces(ids - below.keys - down, spots, scale, mirrored = false, height = 1f, force = lower == null, fixed = fixedUp)
     if (lower == null) return up to emptyMap()
-    return up to decorPlaces(ids - up.keys, LOWER.take(lower), 1f, mirrored = true, height = lowH!!, force = true, fixed = below)
+    return up to decorPlaces(ids - up.keys, lowerSpots(lower), 1f, mirrored = true, height = lowH!!, force = true, fixed = below)
 }
 
 /**
@@ -308,12 +308,17 @@ private fun DrawScope.part(b: ImageBitmap, src: android.graphics.Rect, cx: Float
 /**
  * The lower valley, below the end of the picture, for a village of more houses than the map holds: the same valley
  * mirrored, so the path and the stream run on, with three rows of clearings (centre x, foot line in heights of the map)
- * and a seventh at the end of the path, at the very bottom, as on the map above.
+ * and a seventh at the end of the path, at the very bottom, as on the map above. An eighth stands below the end of the
+ * path, on a strip of meadow that lengthens the valley (see [MEADOW_BELOW]), so all seventeen houses fit.
  */
-private val LOWER = listOf(.21f to .30f, .79f to .31f, .20f to .60f, .80f to .59f, .21f to .88f, .79f to .87f, .50f to .985f)
-/** How far the lower valley reaches for [rows] rows of clearings, in heights of the map: just past their residents; the whole picture for the seventh. */
-private fun lowerHeight(rows: Int) = when (rows) { 1 -> .40f; 2 -> .69f; 3 -> .95f; else -> 1f }
-/** How many houses stand on the map before the lower valley opens: with its seven clearings, the whole family of 16 fits (#20). */
+private val LOWER = listOf(.21f to .30f, .79f to .31f, .20f to .60f, .80f to .59f, .21f to .88f, .79f to .87f, .50f to .985f, .30f to 1.19f)
+/** The first [n] clearings of the lower valley. */
+private fun lowerSpots(n: Int) = LOWER.take(n)
+/** How far the lower valley reaches for [n] clearings, in heights of the map: just past their residents; the whole picture for the seventh, the meadow below for the eighth. */
+private fun lowerHeight(n: Int) = when (n) { 1, 2 -> .40f; 3, 4 -> .69f; 5, 6 -> .95f; 7 -> 1f; else -> 1f + MEADOW_BELOW }
+/** How far the meadow below the lower valley reaches, for the eighth house, in heights of the map. */
+private const val MEADOW_BELOW = .27f
+/** How many houses stand on the map before the lower valley opens: with its eight clearings, the whole family of 17 fits (#20). */
 private const val UPPER = 9
 
 /**
@@ -341,7 +346,7 @@ fun VillageMap(houses: List<House>, art: ArtStore, owned: Set<String>, fair: Boo
     val (up, low) = remember(owned, m, placed) { decorLayout(owned, LAYOUTS[UPPER - 1], 1f, m, placed) }
     Column(modifier) {
         Valley(houses.take(UPPER), -1, LAYOUTS[UPPER - 1], 1f, 1f, false, art, up, fair, chat, onHouse, null, style, onHouseLong = onHouseLong, picked = picked, taps = taps, yBase = 0f)
-        Valley(rest, free, LOWER.take(m), 1f, lowerHeight((m + 1) / 2), true, art, low, false, chat, onHouse, onBuild, style, onHouseLong = onHouseLong, picked = picked, taps = taps, yBase = 1f)
+        Valley(rest, free, lowerSpots(m), 1f, lowerHeight(m), true, art, low, false, chat, onHouse, onBuild, style, onHouseLong = onHouseLong, picked = picked, taps = taps, yBase = 1f)
     }
 }
 
@@ -412,6 +417,15 @@ private fun Valley(placed: List<House>, free: Int, spots: List<Pair<Float, Float
             withTransform({ if (mirrored) scale(1f, -1f, Offset(w0 / 2, h0 / 2)) }) {
                 Style.paths.firstOrNull { it.id == style.path && it.art.isNotEmpty() }?.let { p ->
                     Art.get(ctx, p.art)?.let { drawImage(it, IntOffset.Zero, IntSize(it.width, it.height), IntOffset.Zero, IntSize(w0.roundToInt(), h0.roundToInt()), colorFilter = dimFilter, filterQuality = FilterQuality.Low) }
+                }
+            }
+            // Below the lower valley, for the eighth house: its bottom edge once more, upside down, so the meadow runs on without a seam.
+            if (mirrored && height > 1f) Art.get(ctx, Style.valley(style.bg) + "_low")?.let { b ->
+                val e = height - 1f
+                val src = (b.height * (1f - e)).roundToInt()
+                withTransform({ scale(1f, -1f, Offset(w0 / 2, h0)) }) {
+                    drawImage(b, IntOffset(0, src), IntSize(b.width, b.height - src), IntOffset(0, (h0 * (1f - e)).roundToInt()), IntSize(w0.roundToInt(), (h0 * e).roundToInt() + 1),
+                        colorFilter = dimFilter, filterQuality = FilterQuality.Low)
                 }
             }
             val t = time

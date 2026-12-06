@@ -6,6 +6,19 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.14.0] - 2026-12-06
+
+### Added
+- **Echoling moves in**: its pets, each a word that is hard to translate, live in the Ferry house, a stone cottage by the stream with a jetty, a rowing boat and a signpost, with a globe house and a dictionary house in the shop. A day counts the lessons done that day and their minutes; the last week shows how many lessons and new words, never the words or answers themselves.
+
+### Fixed
+- **Seventeen houses fit.** The lower valley has an eighth clearing: the place at the end of the path is shared by two houses, either side of the path.
+
+<!-- tg
+В деревню переезжают Словечки: их питомцы-слова живут в Переправе, каменном домике у ручья с причалом и лодкой.
+В лавке для неё есть домик-глобус и домик-словарь, а в нижней долине появилась восьмая поляна – теперь помещаются все семнадцать домов.
+-->
+
 ## [1.13.0] - 2026-12-04
 
 ### Added
