@@ -485,6 +485,7 @@ private fun Valley(placed: List<House>, free: Int, spots: List<Pair<Float, Float
             // The residents: each team walks on the grass in front of its house; after dark by the campfire, if there is one.
             // They come out once the house has worked today (#17); till then they stay in, so an empty doorstep says «not yet».
             val day = today()
+            var seat = 0   // the next free place around the fire
             placed.forEachIndexed { i, h ->
                 if (!h.live || h.pkg == null) return@forEachIndexed
                 if (!BuildConfig.SHOTS && h.snap!!.days.none { it.d == day && (it.n > 0 || it.min > 0) }) return@forEachIndexed
@@ -495,9 +496,11 @@ private fun Valley(placed: List<House>, free: Int, spots: List<Pair<Float, Float
                     val sp = .25f + (seed % 5) * .05f
                     val atFire = fire != null && night && !sleep
                     val edge = y > .94f   // the house at the bottom edge: its residents stand beside it, not below
-                    // around the fire, a little behind it and to the left, wherever it stands
-                    val baseX = if (atFire) (fire!!.first - .12f + (i * 3 + k - 4) * .03f).coerceIn(.05f, .95f) else if (edge) x + (if (k % 2 == 0) -1 else 1) * (.2f + (k / 2) * .07f) else x + (k - 1) * .075f
-                    val footY = if (atFire) (fire!!.second - .12f + ((i + k) % 2) * .02f).coerceIn(.06f, height - .01f) else if (edge) y - .01f else y + .035f + (k % 2) * .018f
+                    // around the fire in arcs behind it and at its sides (#25): one row at a fixed step used to line
+                    // thirty residents up shoulder to shoulder; a full arc starts a wider one further out
+                    val (ringX, ringY) = if (atFire) fireSeat(seat++) else 0f to 0f
+                    val baseX = if (atFire) (fire!!.first + ringX).coerceIn(.04f, .96f) else if (edge) x + (if (k % 2 == 0) -1 else 1) * (.2f + (k / 2) * .07f) else x + (k - 1) * .075f
+                    val footY = if (atFire) (fire!!.second + ringY).coerceIn(.06f, height - .01f) else if (edge) y - .01f else y + .035f + (k % 2) * .018f
                     val amp = if (sleep || atFire) 0f else .04f + (seed % 3) * .012f
                     val px = baseX + amp * sin(t * sp + ph)
                     val goingLeft = amp > 0 && cos(t * sp + ph) < 0
@@ -575,6 +578,21 @@ private fun Valley(placed: List<House>, free: Int, spots: List<Pair<Float, Float
             }
         }
     }
+}
+
+/**
+ * The [n]th seat around the campfire, as an offset from it (x in widths, y in heights of the map): arcs from the
+ * fire's left round behind it to its right, nobody in front, so the fire stays in sight. The first arc holds seven,
+ * every next one four more, a step further out and a little further back.
+ */
+internal fun fireSeat(n: Int): Pair<Float, Float> {
+    var ring = 0; var left = n
+    while (left >= 7 + 4 * ring) { left -= 7 + 4 * ring; ring++ }
+    val size = 7 + 4 * ring
+    // from 200° (left, a touch in front) over the top to -20° (right): y grows downwards, so behind is minus
+    val a = Math.toRadians(200.0 - 220.0 * (left + .5) / size)
+    val rx = .11f + ring * .07f; val ry = .035f + ring * .025f
+    return (rx * kotlin.math.cos(a)).toFloat() to (-ry * kotlin.math.sin(a)).toFloat() - .01f
 }
 
 /** What falls from the sky (or flutters over the meadow), bought in the shop. */

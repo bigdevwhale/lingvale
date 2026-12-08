@@ -6,6 +6,15 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.15.1] - 2026-12-08
+
+### Fixed
+- **Evenings by the campfire (#25):** the residents sit in arcs behind and beside the fire, seven in the first and more in each one further out, instead of one long line shoulder to shoulder; nobody stands in front of the fire.
+
+<!-- tg
+Вечером у костра жители больше не стоят одной колбаской: рассаживаются дугами вокруг огня
+-->
+
 ## [1.15.0] - 2026-12-06
 
 ### Added
