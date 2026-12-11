@@ -6,6 +6,24 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.16.0] - 2026-12-11
+
+### Added
+- **Houses of your own naming (#24):** tap a house's name (the pencil next to it) to call it what you like, built or still a plot; the new name shows on the map plaque, in the gazette, on the board and in the letter, and moves with the moving file. An empty name brings back the family's own.
+- **The day's chronicle on the home screen (#23):** a widget drawn as a tiny issue of the gazette – the village skyline with today's busy houses lit, the masthead and date, and today's chronicle with each house's picture and the minutes in hand, latest first and scrolling. A tap opens the gazette.
+- **Residents' requests on the notice board (#22):** each Monday three houses pin a request – a little more than their usual week – and pay fireflies when it's done.
+
+### Changed
+- **The notice board's news** are notes pinned to a cork board: the week's best day with the head count stamped beside it, and a slip per house in its colour with its week and masters; the six busiest show, the rest unfold.
+- **The gazette's skyline (#18)** keeps houses full size and slides sideways when there are more than fit, instead of squeezing them.
+
+<!-- tg
+Дома теперь можно переименовать: нажмите на название дома с карандашом
+Новый виджет «Хроника дня» – маленький номер «Вестника» на рабочем столе, хроника листается
+На доске объявлений жители вывешивают просьбы на неделю – за них платят светлячками, а новости стали пробковой доской с записками
+В «Вестнике» ряд домиков больше не сжимается – его можно листать вбок
+-->
+
 ## [1.15.1] - 2026-12-08
 
 ### Fixed

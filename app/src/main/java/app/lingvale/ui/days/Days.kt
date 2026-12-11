@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -271,8 +272,12 @@ private fun Quilt(live: List<House>, onIssue: (Long) -> Unit) {
 @Composable
 private fun Skyline(live: List<House>, owned: Set<String>) {
     val extras = listOf("windmill", "lamp", "well", "appletree").filter { it in owned }.take(2)
-    Box(Modifier.fillMaxWidth().height(78.dp), contentAlignment = Alignment.BottomCenter) {
-        Row(Modifier.fillMaxWidth().padding(bottom = 3.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
+    // many houses don't squeeze into one line any more: past the width the row slides sideways (#18)
+    val need = live.sumOf { if (it.home.look == app.lingvale.data.Look.TOWER) 70 else 60 } + extras.size * 40 + (live.size + extras.size) * 6
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(78.dp), contentAlignment = Alignment.BottomCenter) {
+        val fits = need <= maxWidth.value
+        Row((if (fits) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())).padding(bottom = 3.dp),
+            horizontalArrangement = if (fits) Arrangement.SpaceEvenly else Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
             extras.getOrNull(0)?.let { ArtIcon("decor_$it", 40.dp) }
             live.forEach { h -> ArtIcon(h.art(0), if (h.home.look == app.lingvale.data.Look.TOWER) 70.dp else 60.dp) }
             extras.getOrNull(1)?.let { ArtIcon("decor_$it", 40.dp) }

@@ -112,6 +112,33 @@ fun HouseSheet(h: House, onClose: () -> Unit, onDemolish: (() -> Unit)? = null) 
     }
 }
 
+/** The house's name with a pencil: a tap renames it (#24), built or not; the family's name stays under a custom one. */
+@Composable
+private fun HouseName(h: House) {
+    var open by remember { mutableStateOf(false) }
+    Row(Modifier.clickable { open = true }, verticalAlignment = Alignment.CenterVertically) {
+        Text(h.home.house, style = Ink.head)
+        Text("  ✎", style = Ink.small)
+    }
+    if (open) {
+        val c = LocalContext.current.container
+        var text by remember { mutableStateOf(app.lingvale.data.HouseNames.of(h.home.id) ?: "") }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(tr("Как назовём дом?", "What shall we call the house?"), style = Ink.head) },
+            text = {
+                Column {
+                    androidx.compose.material3.OutlinedTextField(text, { text = it.take(app.lingvale.NAME_MAX) }, Modifier.fillMaxWidth(), singleLine = true,
+                        placeholder = { Text(h.home.houseDefault) }, supportingText = { Text("${text.length}/${app.lingvale.NAME_MAX}") })
+                    Text(tr("Пустое поле вернёт «${h.home.houseDefault}».", "Leave it empty for «${h.home.houseDefault}»."), style = Ink.body)
+                }
+            },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { c.prefs.setHouseName(h.home.id, text); open = false }) { Text(tr("Готово", "Done")) } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { open = false }) { Text(tr("Отмена", "Cancel")) } },
+        )
+    }
+}
+
 /** What's inside a house: its room, calendar, board of honour and book. */
 @Composable
 fun HouseBody(h: House, modifier: Modifier = Modifier, startTab: Int = 0, onDemolish: (() -> Unit)? = null) {
@@ -126,7 +153,7 @@ fun HouseBody(h: House, modifier: Modifier = Modifier, startTab: Int = 0, onDemo
                         ArtIcon(h.art(0), 52.dp)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(h.home.house, style = Ink.head)
+                            HouseName(h)
                             Text("${h.home.app} · ${h.home.about.lowercase()}", style = Ink.small)
                         }
                     }
@@ -152,7 +179,7 @@ fun HouseBody(h: House, modifier: Modifier = Modifier, startTab: Int = 0, onDemo
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ArtIcon(if (h.status == Status.MISSING) "plot_0" else "plot_1", 96.dp)
                     Spacer(Modifier.width(10.dp))
-                    Column { Text(h.home.house, style = Ink.head); Text(h.home.app + " · " + h.home.about.lowercase(), style = Ink.small) }
+                    Column { HouseName(h); Text(h.home.app + " · " + h.home.about.lowercase(), style = Ink.small) }
                 }
                 Gap(12.dp)
                 Text(

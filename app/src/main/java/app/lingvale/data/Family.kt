@@ -2,6 +2,8 @@ package app.lingvale.data
 
 import app.lingvale.domain.Words
 import app.lingvale.domain.tr
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /** How a house looks in the village. */
 enum class Look { TEA, GYM, BURROW, TOWER, TAVERN, STUDIO, DESK, READING, CINEMA, LODGE, GATE, WORKSHOP, OFFICE, STORE, NEST, NOOK, FERRY, GARDEN }
@@ -16,10 +18,18 @@ data class Home(
     val aboutRu: String, val aboutEn: String, val untitledRu: String, val untitledEn: String,
     val bridged: Boolean,
 ) {
-    val house get() = tr(houseRu, houseEn)
+    /** The house's name: the player's own (#24) or the family's. */
+    val house get() = HouseNames.of(id) ?: houseDefault
+    val houseDefault get() = tr(houseRu, houseEn)
     val about get() = tr(aboutRu, aboutEn)
     val untitled get() = tr(untitledRu, untitledEn)
     val page get() = "https://bigdevwhale.github.io/stillcraft/apps/$id/"
+}
+
+/** The names the player gave houses (#24), built or not; snapshot state, so every screen showing a name redraws. */
+object HouseNames {
+    var names by androidx.compose.runtime.mutableStateOf<Map<String, String>>(emptyMap())
+    fun of(id: String): String? = names[id]?.takeIf { it.isNotBlank() }
 }
 
 object Family {

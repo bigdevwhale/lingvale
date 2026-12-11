@@ -36,6 +36,16 @@ data class Quest(val id: String, val ru: String, val en: String, val goal: Int, 
     val done get() = have >= goal
 }
 
+/**
+ * A resident's request pinned on the notice board (#22): so many of the house's own things by Sunday, a little more
+ * than its usual week, for fireflies. [key] marks it claimed.
+ */
+data class Request(val house: House, val who: String, val goal: Int, val have: Int, val reward: Int, val key: String) {
+    val done get() = have >= goal
+    val text get() = tr("$who из дома «${house.home.house}» просит: ${count(goal, house.home.what)} до воскресенья",
+        "$who from the ${house.home.house} asks for ${count(goal, house.home.what)} by Sunday")
+}
+
 private val HINTS_RU = mapOf(
     "pair" to "Сделайте хотя бы одно дело в двух разных приложениях в один и тот же день. Нужно три таких дня.",
     "trio" to "Сделайте хотя бы одно дело в трёх разных приложениях в один и тот же день.",
@@ -151,6 +161,23 @@ object Game {
         return all.shuffled(Random(mon)).take(3)
     }
 
+    /**
+     * This week's requests on the board (#22): up to three houses, picked anew each Monday; each asks for one more
+     * than its usual week of the last four (two at least, seven at most).
+     */
+    fun requests(live: List<House>, t: Long = today()): List<Request> {
+        val mon = mondayOf(t)
+        return live.shuffled(Random(mon * 31 + 7)).take(3).mapNotNull { h ->
+            val s = h.snap ?: return@mapNotNull null
+            val who = s.walkers.firstOrNull()?.let { p -> p.name.ifBlank { s.species(p.species)?.name.orEmpty() } }.orEmpty()
+                .ifBlank { tr("Хозяин", "The keeper") }
+            val usual = s.days.filter { it.d in mon - 28 until mon }.sumOf { it.n } / 4.0
+            val goal = (Math.round(usual).toInt() + 1).coerceIn(2, 7)
+            val have = s.days.filter { it.d >= mon }.sumOf { it.n }
+            Request(h, who, goal, have, 10 + goal * 3, "$mon:req:${h.home.id}")
+        }
+    }
+
     /** What the residents say today, made of their own days. Russian lines avoid gendered verbs: pets can be anyone. */
     fun chat(live: List<House>): List<Chat> {
         val t = today()
@@ -202,6 +229,22 @@ object Game {
         }
         return out
     }
+
+    /** One house's note on the board: its week so far and its masters. */
+    data class Note(val house: House, val things: Int, val minutes: Int, val masters: Int)
+
+    /** The board's notes, busiest house first; houses with nothing to tell this week are left out. */
+    fun notes(live: List<House>, t: Long = today()): List<Note> {
+        val mon = mondayOf(t)
+        return live.map { h ->
+            val s = h.snap!!; val week = s.days.filter { it.d >= mon }
+            Note(h, week.sumOf { it.n }, if (h.home.minutes) week.sumOf { it.min } else 0, s.pets.count { it.stage >= 4 })
+        }.filter { it.things > 0 || it.masters > 0 }.sortedWith(compareByDescending<Note> { it.things }.thenByDescending { it.masters })
+    }
+
+    /** The week's best day so far and what it brought, or null before anything was done. */
+    fun bestDay(live: List<House>, t: Long = today()): Triple<Long, Int, Int>? =
+        (mondayOf(t)..t).maxByOrNull { dayGain(live, it) }?.takeIf { dayGain(live, it) > 0 }?.let { Triple(it, busy(live, it).size, dayGain(live, it)) }
 
     /** The village news for the notice board: a few lines about the last days. */
     fun news(live: List<House>): List<String> {

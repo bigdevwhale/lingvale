@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import app.lingvale.domain.today
 import org.json.JSONArray
 import org.json.JSONObject
+import app.lingvale.data.HouseNames
 
 /** The few settings: the theme ("", "light", "dark") and whether the welcome was read. */
 /** How long the village's name may be. */
@@ -30,6 +31,14 @@ class Prefs(ctx: Context) {
     /** The village's own name, given by the player (#7); blank keeps «Lingvale». */
     val name: StateFlow<String> = _name
     fun setName(n: String) { val t = n.trim().take(NAME_MAX); sp.edit().putString("name", t).apply(); _name.value = t }
+    init { HouseNames.names = parseNames(sp.getString("houseNames", "").orEmpty()) }
+    /** Renames a house (#24); a blank name brings back the family's own. */
+    fun setHouseName(id: String, n: String) {
+        val t = n.trim().take(NAME_MAX)
+        val m = (HouseNames.names - id).let { if (t.isEmpty()) it else it + (id to t) }
+        sp.edit().putString("houseNames", namesString(m)).apply(); HouseNames.names = m
+    }
+
     private val _built = MutableStateFlow(sp.getString("built", "").orEmpty().split(',').filter { it.isNotBlank() })
     /** The houses the player chose to build, in their places on the map (first in the first clearing); only these stand in the village. */
     val built: StateFlow<List<String>> = _built
@@ -102,6 +111,7 @@ class Prefs(ctx: Context) {
     /** The village's own things for a moving file: what is built, how it looks, what was bought and claimed. */
     fun export(): JSONObject = JSONObject()
         .put("theme", _theme.value).put("name", _name.value).put("built", JSONArray(_built.value)).put("placed", placedString(_placed.value))
+        .put("houseNames", namesString(HouseNames.names))
         .put("bg", _style.value.bg).put("path", _style.value.path).put("weather", _style.value.weather)
         .put("skins", JSONObject(_style.value.skins.filterValues { it > 0 }))
         .put("start", _progress.value.start).put("spent", _progress.value.spent).put("bonus", _progress.value.bonus).put("letter", _progress.value.letter)
@@ -116,8 +126,12 @@ class Prefs(ctx: Context) {
         sp.edit().putLong("start", p.start).putBoolean("welcomed", true).putBoolean("askedToBuild", true).apply()
         setTheme(o.optString("theme")); setName(o.optString("name")); setBuilt(strings("built")); setStyle { style }; update { p }
         setPlaced(parsePlaced(o.optString("placed")))
+        parseNames(o.optString("houseNames")).let { m -> sp.edit().putString("houseNames", namesString(m)).apply(); HouseNames.names = m }
     }
 }
+
+private fun namesString(m: Map<String, String>) = JSONObject(m).toString()
+private fun parseNames(s: String): Map<String, String> = runCatching { JSONObject(s).let { o -> o.keys().asSequence().associateWith { o.getString(it) } } }.getOrDefault(emptyMap())
 
 private fun placedString(m: Map<String, Pair<Float, Float>>) = m.entries.joinToString(",") { (id, at) -> "$id:${at.first}:${at.second}" }
 private fun parsePlaced(s: String): Map<String, Pair<Float, Float>> = s.split(',').mapNotNull { e ->

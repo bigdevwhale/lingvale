@@ -1,5 +1,9 @@
 package app.lingvale.ui.village
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.graphicsLayer
 import app.lingvale.ui.art.art
 
 import app.lingvale.ui.components.sheetMax
@@ -366,9 +370,109 @@ internal fun AchievementList(achs: List<app.lingvale.domain.Ach>) {
 }
 
 @Composable
-private fun Board(live: List<House>) {
+internal fun Board(live: List<House>) {
+    val c = LocalContext.current.container
+    val pr by c.prefs.progress.collectAsState()
+    val reqs = remember(live) { Game.requests(live) }
     PaperSection(tr("Доска объявлений", "Notice board")) {
-        Column { Game.news(live).forEach { line -> Text("· $line", style = Ink.body, modifier = Modifier.padding(vertical = 2.dp)) } }
+        Column {
+            // the residents' requests for the week (#22), each with its reward to claim once done
+            if (reqs.isNotEmpty()) {
+                Text(tr("ПРОСЬБЫ ЖИТЕЛЕЙ", "RESIDENTS' REQUESTS"), style = Ink.caps)
+                reqs.forEach { r ->
+                    val claimed = r.key in pr.claimed
+                    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        ArtIcon(r.house.art(0), 40.dp, Modifier.alpha(if (claimed) .5f else 1f))
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(r.text, style = Ink.body.copy(color = if (claimed) Ink.soft else Ink.ink))
+                            Text(tr("${minOf(r.have, r.goal)} из ${r.goal} · награда ${r.reward}", "${minOf(r.have, r.goal)} of ${r.goal} · reward ${r.reward}"),
+                                style = Ink.hand.copy(color = if (claimed) Ink.rule else Ink.blue))
+                        }
+                        when {
+                            claimed -> ArtIcon("postmark", 46.dp, Modifier.alpha(.7f))
+                            r.done -> Column(Modifier.clickable { c.prefs.update { it.copy(bonus = it.bonus + r.reward, claimed = it.claimed + r.key) } }, horizontalAlignment = Alignment.CenterHorizontally) {
+                                ArtIcon("seal", 40.dp)
+                                Text(tr("забрать", "claim"), style = Ink.hand.copy(color = Ink.red))
+                            }
+                            else -> {}
+                        }
+                    }
+                }
+                Text(tr("Новые просьбы появляются по понедельникам.", "New requests go up on Mondays."), style = Ink.small, modifier = Modifier.padding(bottom = 8.dp))
+                Text(tr("НОВОСТИ", "NEWS"), style = Ink.caps)
+            }
+            Cork(live)
+        }
+    }
+}
+
+/**
+ * The news as notes pinned to a cork board: the week's best day with the head count stamped beside it, then small
+ * slips for the busiest houses, three to a row; the rest stay folded under «more» so the board doesn't swallow the sheet.
+ */
+@Composable
+private fun Cork(live: List<House>) {
+    val notes = remember(live) { Game.notes(live) }
+    val best = remember(live) { Game.bestDay(live) }
+    var all by remember { mutableStateOf(false) }
+    val shown = if (all) notes else notes.take(6)
+    val ink = Color(0xFF3B2A1E)
+    val cork = if (app.lingvale.ui.theme.C.dark) Color(0xFF5A4630) else Color(0xFFC79E6C)
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xFF6B4423)).padding(5.dp)
+        .clip(RoundedCornerShape(3.dp)).background(cork).padding(horizontal = 8.dp, vertical = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Pinned(Color(0xFFA8322A), -1f, Modifier.weight(1f)) {
+                if (best != null) {
+                    Text(tr("ЛУЧШИЙ ДЕНЬ · ", "BEST DAY · ") + app.lingvale.domain.dayName(best.first).uppercase(), style = Ink.caps.copy(color = Color(0xFF8A6E52)))
+                    Text(tr("${count(best.second, app.lingvale.domain.HOUSES)} в деле · +${best.third} светлячков", "${best.second} houses busy · +${best.third} fireflies"),
+                        style = Ink.hand.copy(color = Color(0xFF2D4A7A), fontSize = 18.sp, lineHeight = 20.sp))
+                } else Text(tr("На этой неделе пока тихо", "A quiet week so far"), style = Ink.hand.copy(color = Color(0xFF2D4A7A), fontSize = 18.sp))
+            }
+            // the head count, as a round ink stamp
+            val residents = live.sumOf { it.snap!!.hatched.size }
+            val stamp = Color(0xCC8A2A22)
+            Column(Modifier.padding(start = 8.dp).graphicsLayer { rotationZ = -8f }.size(58.dp).clip(CircleShape)
+                .border(2.dp, stamp, CircleShape).padding(3.dp).border(1.dp, stamp.copy(alpha = .6f), CircleShape),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Text("$residents", style = Ink.h3.copy(color = stamp, fontSize = 15.sp, lineHeight = 16.sp))
+                Text(tr("жителей", "residents"), style = Ink.small.copy(color = stamp, fontSize = 9.sp, lineHeight = 10.sp))
+            }
+        }
+        shown.chunked(3).forEachIndexed { r, row ->
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                row.forEachIndexed { i, n ->
+                    val tilt = listOf(-1.5f, 1.1f, -.7f, 1.4f, -1.2f, .8f)[(r * 3 + i) % 6]
+                    val paper = androidx.compose.ui.graphics.lerp(Color(0xFFFBF3E0), Color(n.house.home.color), .16f)
+                    Pinned(Color(n.house.home.color), tilt, Modifier.weight(1f), paper) {
+                        // the name gets the slip's whole width, so «Письменный» doesn't break mid-word
+                        Text(n.house.home.house, style = Ink.small.copy(color = ink, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 12.sp, lineHeight = 13.sp),
+                            maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            ArtIcon(n.house.art(if (n.things > 0) 1 else 0), 22.dp)
+                            Spacer(Modifier.width(4.dp))
+                            Text(if (n.things > 0) count(n.things, n.house.home.what) else tr("отдыхают", "resting"),
+                                style = Ink.hand.copy(color = Color(0xFF2D4A7A), fontSize = 16.sp, lineHeight = 17.sp), maxLines = 1)
+                        }
+                        val extra = listOfNotNull(n.minutes.takeIf { it > 0 }?.let { tr("$it мин", "$it min") }, n.masters.takeIf { it > 0 }?.let { "★ $it" })
+                        if (extra.isNotEmpty()) Text(extra.joinToString(" · "), style = Ink.small.copy(color = Color(0xFF8A5A14), fontSize = 11.sp, lineHeight = 12.sp))
+                    }
+                }
+                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+        if (notes.size > 6) Text(if (all) tr("Свернуть", "Fold up") else tr("Ещё ${count(notes.size - 6, app.lingvale.domain.HOUSES)} ›", "${notes.size - 6} more houses ›"),
+            style = Ink.small.copy(color = ink, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), textAlign = androidx.compose.ui.text.style.TextAlign.End,
+            modifier = Modifier.fillMaxWidth().clickable { all = !all }.padding(top = 8.dp, end = 4.dp))
+    }
+}
+
+/** A slip of paper pinned to the cork: slightly askew, with a coloured pin on top. */
+@Composable
+private fun Pinned(pin: Color, tilt: Float, modifier: Modifier = Modifier, paper: Color = Color(0xFFFBF3E0), content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    Box(modifier.graphicsLayer { rotationZ = tilt }) {
+        Column(Modifier.fillMaxWidth().padding(top = 4.dp).shadow(2.dp, RoundedCornerShape(2.dp)).background(paper).padding(start = 7.dp, end = 7.dp, top = 8.dp, bottom = 6.dp), content = content)
+        Box(Modifier.align(Alignment.TopCenter).size(10.dp).shadow(2.dp, CircleShape).clip(CircleShape).background(pin))
     }
 }
 

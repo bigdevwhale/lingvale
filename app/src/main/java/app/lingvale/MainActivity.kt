@@ -27,8 +27,13 @@ class MainActivity : AppCompatActivity() {
         Lang.ru = resources.configuration.locales[0].language == "ru"
         if (BuildConfig.DEMO) {
             Start.tab = intent.getIntExtra("tab", 0); Start.open = intent.getStringExtra("open")
+            // demo only: ask the launcher to pin the chronicle widget, to check it on a real home screen
+            if (intent.getBooleanExtra("pinWidget", false)) android.appwidget.AppWidgetManager.getInstance(this)
+                .requestPinAppWidget(android.content.ComponentName(this, app.lingvale.widget.ChronicleWidget::class.java), null, null)
             if (BuildConfig.SHOTS) container.prefs.welcomed = true
         }
+        // from the chronicle widget (#23): straight to the gazette
+        if (intent.getBooleanExtra(app.lingvale.widget.ChronicleWidget.GAZETTE, false)) { Start.tab = 2; Start.daysTab = 3 }
         debugMove(intent)
         setContent {
             val theme by container.prefs.theme.collectAsState()
@@ -42,7 +47,10 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onNewIntent(intent: android.content.Intent) { super.onNewIntent(intent); debugMove(intent) }
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent); debugMove(intent)
+        if (intent.getBooleanExtra(app.lingvale.widget.ChronicleWidget.GAZETTE, false)) { Start.tab = 2; Start.daysTab = 3; recreate() }
+    }
 
     /**
      * Debug builds: `adb shell am start -n app.lingvale.dev/app.lingvale.MainActivity --es move save` writes the moving

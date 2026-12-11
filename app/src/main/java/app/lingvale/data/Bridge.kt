@@ -149,5 +149,6 @@ class Village(private val ctx: Context, private val bridge: Bridge, private val 
         art.versions = l.mapNotNull { h -> h.pkg?.let { p -> h.snap?.let { p to it.version } } }.toMap()
         _houses.value = l
         _ready.value = true
+        app.lingvale.widget.ChronicleWidget.refresh(ctx)
     }
 }

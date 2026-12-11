@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Lingvale</string>
+    <string name="widget_chronicle_desc">The day\'s chronicle from the village gazette</string>
 </resources>

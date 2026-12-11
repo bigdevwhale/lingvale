@@ -121,6 +121,10 @@ class RenderScreens {
                 c.prefs.setStyle { it.copy(bg = "autumn", path = "brick", weather = "leaves", skins = mapOf("puffling" to 2, "pumpling" to 1, "pennyling" to 2)) }
                 Start.tab = 0; Root()
             },
+            "17-board" to { androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(horizontal = 18.dp)) {
+                val rb = Random(3)
+                app.lingvale.ui.village.Board(Family.all.take(12).map { h -> House(h, Status.LIVE, "app.${h.id}", snap(listOf("puffling", "pumpling", "pennyling")[rb.nextInt(3)], rb)) })
+            } },
             "12-achievements" to { androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(horizontal = 18.dp).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
                 val live = c.village.houses.value.filter { it.live && it.home.id in c.prefs.built.value }
                 app.lingvale.ui.village.AchievementList(app.lingvale.domain.Achievements.all(live, 900, c.prefs.progress.value.owned.size, 4))
